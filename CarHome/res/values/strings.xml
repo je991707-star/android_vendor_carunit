@@ -2,13 +2,37 @@
 <resources>
     <string name="app_name">Car Home</string>
     <string name="not_available">Not installed</string>
+    <string name="rotate_failed">Cannot rotate the screen</string>
+
+    <string name="title_carplay" translatable="false">CarPlay</string>
+    <string name="title_hotspot">Hotspot</string>
+    <string name="title_bluetooth">Bluetooth</string>
+    <string name="title_music">Music</string>
     <string name="sub_carplay">Wireless CarPlay</string>
-    <string name="sub_hotspot">Wi-Fi hotspot</string>
-    <string name="sub_bluetooth">Bluetooth</string>
-    <string name="sub_music">Music</string>
-    <string name="sub_apps">All apps</string>
-    <string name="dock_carplay">CarPlay</string>
-    <string name="dock_wifi">Wi-Fi</string>
+    <string name="sub_diplay_missing">DiPlay not installed</string>
+    <string name="sub_music">Open music app</string>
+
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="state_turning_on">Turning on…</string>
+    <string name="state_turning_off">Turning off…</string>
+    <string name="state_connected">Connected</string>
+    <string name="state_not_connected">Not connected</string>
+
+    <string name="status_wifi">Wi-Fi: %1$s</string>
+    <string name="status_hotspot">Hotspot: %1$s</string>
+    <string name="status_bluetooth">Bluetooth: %1$s</string>
+    <string name="status_battery">Battery: %1$d%%</string>
+    <string name="status_battery_charging">Battery: %1$d%% · Charging</string>
+
+    <string name="dock_wifi" translatable="false">Wi-Fi</string>
     <string name="dock_settings">Settings</string>
+    <string name="dock_rotate">Rotate 180°</string>
     <string name="dock_apps">Apps</string>
+
+    <string name="drawer_title">All apps</string>
+    <string name="close">Close</string>
+    <string name="media_prev">Previous</string>
+    <string name="media_play_pause">Play / pause</string>
+    <string name="media_next">Next</string>
 </resources>

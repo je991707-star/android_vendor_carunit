@@ -12,142 +12,215 @@
 
         <!-- Dock -->
         <LinearLayout
-            android:layout_width="80dp"
+            android:layout_width="96dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="12dp"
             android:background="@drawable/card_dark"
             android:orientation="vertical"
-            android:paddingBottom="8dp"
-            android:paddingTop="8dp">
+            android:padding="4dp">
 
-            <TextView style="@style/DockItem" android:onClick="openCarPlay"
-                android:drawableTop="@drawable/ic_car" android:text="@string/dock_carplay" />
-            <TextView style="@style/DockItem" android:onClick="openWifi"
-                android:drawableTop="@drawable/ic_wifi" android:text="@string/dock_wifi" />
-            <TextView style="@style/DockItem" android:onClick="openSettings"
-                android:drawableTop="@drawable/ic_settings" android:text="@string/dock_settings" />
-            <TextView style="@style/DockItem" android:onClick="openDrawer"
-                android:drawableTop="@drawable/ic_apps" android:text="@string/dock_apps" />
+            <LinearLayout style="@style/DockItem" android:onClick="openWifi">
+                <ImageView style="@style/DockIcon" android:src="@drawable/ic_wifi" />
+                <TextView style="@style/DockLabel" android:text="@string/dock_wifi" />
+            </LinearLayout>
+            <LinearLayout style="@style/DockItem" android:onClick="openSettings">
+                <ImageView style="@style/DockIcon" android:src="@drawable/ic_settings" />
+                <TextView style="@style/DockLabel" android:text="@string/dock_settings" />
+            </LinearLayout>
+            <LinearLayout style="@style/DockItem" android:onClick="rotate180">
+                <ImageView style="@style/DockIcon" android:src="@drawable/ic_rotate" />
+                <TextView style="@style/DockLabel" android:text="@string/dock_rotate" />
+            </LinearLayout>
+            <LinearLayout style="@style/DockItem" android:onClick="openDrawer">
+                <ImageView style="@style/DockIcon" android:src="@drawable/ic_apps" />
+                <TextView style="@style/DockLabel" android:text="@string/dock_apps" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- Main column: feature cards over a full-width media bar, sharing both edges. -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- Top row: feature cards -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="3"
-                android:orientation="horizontal">
-
-                <LinearLayout style="@style/Card" android:layout_weight="1.3"
-                    android:background="@drawable/card_carplay" android:onClick="openCarPlay">
-                    <TextView style="@style/CardTitle" android:text="CarPlay" />
-                    <TextView style="@style/CardSub" android:text="@string/sub_carplay" />
-                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_car" />
-                </LinearLayout>
-
-                <LinearLayout style="@style/Card"
-                    android:background="@drawable/card_hotspot" android:onClick="openHotspot">
-                    <TextView style="@style/CardTitle" android:text="Hotspot" />
-                    <TextView style="@style/CardSub" android:text="@string/sub_hotspot" />
-                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_hotspot" />
-                </LinearLayout>
-
-                <LinearLayout style="@style/Card"
-                    android:background="@drawable/card_bt" android:onClick="openBluetooth">
-                    <TextView style="@style/CardTitle" android:text="Bluetooth" />
-                    <TextView style="@style/CardSub" android:text="@string/sub_bluetooth" />
-                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_bluetooth" />
-                </LinearLayout>
-
-                <LinearLayout style="@style/Card"
-                    android:background="@drawable/card_music" android:onClick="openMusic">
-                    <TextView style="@style/CardTitle" android:text="Music" />
-                    <TextView style="@style/CardSub" android:text="@string/sub_music" />
-                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_music" />
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-                        <ImageButton style="@style/MediaButton" android:onClick="mediaPrev"
-                            android:src="@drawable/ic_prev" />
-                        <ImageButton style="@style/MediaButton" android:onClick="mediaPlayPause"
-                            android:src="@drawable/ic_play" />
-                        <ImageButton style="@style/MediaButton" android:onClick="mediaNext"
-                            android:src="@drawable/ic_next" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout style="@style/Card" android:layout_marginEnd="0dp"
-                    android:background="@drawable/card_dark" android:clickable="false"
-                    android:gravity="center_horizontal">
-                    <TextClock
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:format12Hour="hh:mm"
-                        android:format24Hour="HH:mm"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="40sp" />
-                    <AnalogClock
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Bottom row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
-                <LinearLayout style="@style/Card" android:layout_weight="3.3"
-                    android:background="@drawable/card_dark" android:onClick="openDrawer"
-                    android:gravity="center_vertical">
-                    <TextView style="@style/CardTitle" android:text="Application" />
-                    <TextView style="@style/CardSub" android:text="@string/sub_apps" />
+                <LinearLayout style="@style/Card" android:layout_weight="1.3"
+                    android:background="@drawable/card_carplay" android:onClick="openCarPlay">
+                    <TextView style="@style/CardTitle" android:text="@string/title_carplay" />
+                    <TextView android:id="@+id/sub_carplay" style="@style/CardSub"
+                        android:text="@string/sub_carplay" />
+                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_car" />
                 </LinearLayout>
 
-                <LinearLayout style="@style/Card" android:layout_marginEnd="0dp"
-                    android:background="@drawable/card_dark" android:clickable="false"
-                    android:gravity="center">
-                    <TextClock
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:format12Hour="yyyy/MM/dd"
-                        android:format24Hour="yyyy/MM/dd"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="16sp" />
-                    <TextClock
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:format12Hour="EEEE"
-                        android:format24Hour="EEEE"
-                        android:textColor="#FFA0A4AC"
-                        android:textSize="14sp" />
+                <LinearLayout style="@style/Card" android:layout_marginStart="12dp"
+                    android:background="@drawable/card_hotspot" android:onClick="openHotspot">
+                    <TextView style="@style/CardTitle" android:text="@string/title_hotspot" />
+                    <TextView android:id="@+id/sub_hotspot" style="@style/CardSub" />
+                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_hotspot" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Card" android:layout_marginStart="12dp"
+                    android:background="@drawable/card_bt" android:onClick="openBluetooth">
+                    <TextView style="@style/CardTitle" android:text="@string/title_bluetooth" />
+                    <TextView android:id="@+id/sub_bluetooth" style="@style/CardSub" />
+                    <ImageView style="@style/CardIcon" android:src="@drawable/ic_bluetooth" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- Music bar: only the left part opens the app, buttons sit apart from it. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_music"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/ripple_item"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:onClick="openMusic"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp">
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:src="@drawable/ic_music" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:orientation="vertical">
+                        <TextView style="@style/CardTitle" android:text="@string/title_music" />
+                        <TextView style="@style/CardSub" android:text="@string/sub_music" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ImageButton style="@style/MediaButton" android:onClick="mediaPrev"
+                    android:contentDescription="@string/media_prev" android:src="@drawable/ic_prev" />
+                <ImageButton style="@style/MediaButton" android:onClick="mediaPlayPause"
+                    android:contentDescription="@string/media_play_pause"
+                    android:src="@drawable/ic_play_pause" />
+                <ImageButton style="@style/MediaButton" android:onClick="mediaNext"
+                    android:contentDescription="@string/media_next" android:src="@drawable/ic_next" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Info column: clock, date and the status the hidden status bar would show. -->
+        <LinearLayout
+            android:layout_width="250dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/card_dark"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="56sp"
+                android:textStyle="bold" />
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:format12Hour="yyyy/MM/dd"
+                android:format24Hour="yyyy/MM/dd"
+                android:textColor="#FFFFFFFF"
+                android:textSize="20sp" />
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEEE"
+                android:format24Hour="EEEE"
+                android:textColor="#FFD5D9E0"
+                android:textSize="18sp" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#33FFFFFF" />
+
+            <TextView android:id="@+id/status_battery" style="@style/StatusRow"
+                android:drawableStart="@drawable/ic_battery" />
+            <TextView android:id="@+id/status_wifi" style="@style/StatusRow"
+                android:drawableStart="@drawable/ic_wifi" />
+            <TextView android:id="@+id/status_hotspot" style="@style/StatusRow"
+                android:drawableStart="@drawable/ic_hotspot" />
+            <TextView android:id="@+id/status_bluetooth" style="@style/StatusRow"
+                android:drawableStart="@drawable/ic_bluetooth" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- App drawer -->
-    <GridView
-        android:id="@+id/apps"
+    <!-- App drawer; tapping outside an app closes it. -->
+    <LinearLayout
+        android:id="@+id/drawer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F0101216"
-        android:columnWidth="110dp"
-        android:horizontalSpacing="16dp"
-        android:numColumns="auto_fit"
-        android:padding="32dp"
-        android:stretchMode="columnWidth"
-        android:verticalSpacing="24dp"
-        android:visibility="gone" />
+        android:background="#FF101216"
+        android:clickable="true"
+        android:onClick="closeDrawer"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingStart="16dp"
+                android:text="@string/drawer_title"
+                android:textColor="#FFFFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+            <ImageButton
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/ripple_item"
+                android:contentDescription="@string/close"
+                android:onClick="closeDrawer"
+                android:padding="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <GridView
+            android:id="@+id/apps"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:columnWidth="128dp"
+            android:horizontalSpacing="16dp"
+            android:listSelector="@android:color/transparent"
+            android:numColumns="auto_fit"
+            android:padding="16dp"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="24dp" />
+    </LinearLayout>
 </FrameLayout>

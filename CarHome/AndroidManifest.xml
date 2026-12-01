@@ -4,6 +4,11 @@
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
 
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <!-- Granted to preinstalled apps; flips Settings.System.USER_ROTATION for the 180° button. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
     <application android:label="@string/app_name"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <activity android:name=".HomeActivity"

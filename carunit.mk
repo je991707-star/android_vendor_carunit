@@ -16,3 +16,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # PhoneWindowManager keeps the default display landscape regardless of app requests.
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.carunit.force_landscape=true
+
+# Landscape boot animation (see bootanimation/); recursive so the out path resolves after config.
+TARGET_BOOTANIMATION = $(TARGET_OUT_INTERMEDIATES)/CARUNIT_BOOTANIMATION/bootanimation.zip
