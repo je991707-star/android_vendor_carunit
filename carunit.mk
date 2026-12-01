@@ -7,3 +7,7 @@ PRODUCT_COPY_FILES += \
     device/samsung/gtelwifi/carunit/init.carunit.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.carunit.rc
 
 DEVICE_PACKAGE_OVERLAYS += device/samsung/gtelwifi/carunit/overlay
+
+# Power HAL pins 4 cores and max CPU/GPU floors while the screen is on.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.vendor.power.carunit=true

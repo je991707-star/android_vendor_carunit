@@ -1,5 +1,4 @@
-# CarPlay video stalls for 1-2 s while the SPRD hotplug driver brings cores back up;
-# keeping all four online and KSM off measured 25 fps / 134 ms worst gap vs 13 fps / 1.9 s.
+# KSM scanning competes with CarPlay decode for CPU; the screen-on CPU/GPU
+# floors are applied by the power HAL (ro.vendor.power.carunit).
 on property:sys.boot_completed=1
-    write /sys/devices/system/cpu/cpuhotplug/cpu_num_min_limit 4
     write /sys/kernel/mm/ksm/run 0
