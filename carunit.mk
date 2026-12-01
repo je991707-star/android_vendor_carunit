@@ -1,0 +1,9 @@
+# Car-unit build: DiPlay CarPlay screen with a trimmed app set.
+PRODUCT_PACKAGES += \
+    DiPlaySetup \
+    RemovePackages
+
+PRODUCT_COPY_FILES += \
+    device/samsung/gtelwifi/carunit/init.carunit.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.carunit.rc
+
+DEVICE_PACKAGE_OVERLAYS += device/samsung/gtelwifi/carunit/overlay
