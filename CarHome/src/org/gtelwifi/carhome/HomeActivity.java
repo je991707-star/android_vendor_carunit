@@ -1,11 +1,16 @@
 package org.gtelwifi.carhome;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
+import android.media.AudioManager;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -19,6 +24,7 @@ import java.util.List;
 public class HomeActivity extends Activity {
     private static final String DIPLAY = "com.shihab.diplay";
 
+    private GridView mDrawer;
     private ArrayAdapter<ResolveInfo> mAdapter;
 
     @Override
@@ -26,27 +32,19 @@ public class HomeActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home);
 
-        findViewById(R.id.diplay).setOnClickListener(v -> {
-            Intent i = getPackageManager().getLaunchIntentForPackage(DIPLAY);
-            if (i == null) {
-                Toast.makeText(this, R.string.diplay_missing, Toast.LENGTH_SHORT).show();
-            } else {
-                startActivity(i);
-            }
-        });
-
         final PackageManager pm = getPackageManager();
-        final int iconPx = (int) (64 * getResources().getDisplayMetrics().density);
+        final int iconPx = (int) (56 * getResources().getDisplayMetrics().density);
         mAdapter = new ArrayAdapter<ResolveInfo>(this, 0) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 TextView tv = (TextView) convertView;
                 if (tv == null) {
                     tv = new TextView(HomeActivity.this);
-                    tv.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+                    tv.setGravity(Gravity.CENTER_HORIZONTAL);
                     tv.setTextColor(0xFFFFFFFF);
-                    tv.setTextSize(16);
+                    tv.setTextSize(14);
                     tv.setMaxLines(2);
+                    tv.setCompoundDrawablePadding(8);
                 }
                 ResolveInfo ri = getItem(position);
                 Drawable icon = ri.loadIcon(pm);
@@ -56,14 +54,13 @@ public class HomeActivity extends Activity {
                 return tv;
             }
         };
-        GridView grid = findViewById(R.id.apps);
-        grid.setAdapter(mAdapter);
-        grid.setOnItemClickListener((parent, view, position, id) -> {
+        mDrawer = findViewById(R.id.apps);
+        mDrawer.setAdapter(mAdapter);
+        mDrawer.setOnItemClickListener((parent, view, position, id) -> {
             ResolveInfo ri = mAdapter.getItem(position);
-            startActivity(new Intent(Intent.ACTION_MAIN)
+            start(new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_LAUNCHER)
-                    .setClassName(ri.activityInfo.packageName, ri.activityInfo.name)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+                    .setClassName(ri.activityInfo.packageName, ri.activityInfo.name));
         });
     }
 
@@ -80,7 +77,76 @@ public class HomeActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Pressing Home while already home closes the drawer.
+        mDrawer.setVisibility(View.GONE);
+    }
+
+    @Override
     public void onBackPressed() {
-        // Home screen: nothing to go back to.
+        mDrawer.setVisibility(View.GONE);
+    }
+
+    private void start(Intent intent) {
+        if (intent == null) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+            mDrawer.setVisibility(View.GONE);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void mediaKey(int code) {
+        AudioManager am = getSystemService(AudioManager.class);
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+    }
+
+    // android:onClick handlers from home.xml
+
+    public void openCarPlay(View v) {
+        start(getPackageManager().getLaunchIntentForPackage(DIPLAY));
+    }
+
+    public void openHotspot(View v) {
+        start(new Intent("com.android.settings.WIFI_TETHER_SETTINGS"));
+    }
+
+    public void openBluetooth(View v) {
+        start(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+    }
+
+    public void openWifi(View v) {
+        start(new Intent(Settings.ACTION_WIFI_SETTINGS));
+    }
+
+    public void openSettings(View v) {
+        start(new Intent(Settings.ACTION_SETTINGS));
+    }
+
+    public void openMusic(View v) {
+        start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC));
+    }
+
+    public void openDrawer(View v) {
+        mDrawer.setVisibility(View.VISIBLE);
+    }
+
+    public void mediaPrev(View v) {
+        mediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+    }
+
+    public void mediaPlayPause(View v) {
+        mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+    }
+
+    public void mediaNext(View v) {
+        mediaKey(KeyEvent.KEYCODE_MEDIA_NEXT);
     }
 }

@@ -12,3 +12,7 @@ DEVICE_PACKAGE_OVERLAYS += device/samsung/gtelwifi/carunit/overlay
 # Power HAL pins 4 cores and max CPU/GPU floors while the screen is on.
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.vendor.power.carunit=true
+
+# PhoneWindowManager keeps the default display landscape regardless of app requests.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.carunit.force_landscape=true
