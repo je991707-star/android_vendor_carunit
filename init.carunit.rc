@@ -1,3 +1,13 @@
+# The power HAL (system user) places these GIC interrupts on screen-on, matched by
+# /proc/interrupts name: gpio 67, mali 71, VSP 75, DISPC 78, mmc2 90, mmc0 92.
+on early-boot
+    chown system system /proc/irq/67/smp_affinity
+    chown system system /proc/irq/71/smp_affinity
+    chown system system /proc/irq/75/smp_affinity
+    chown system system /proc/irq/78/smp_affinity
+    chown system system /proc/irq/90/smp_affinity
+    chown system system /proc/irq/92/smp_affinity
+
 # KSM scanning competes with CarPlay decode for CPU; the screen-on CPU/GPU
 # floors are applied by the power HAL (ro.vendor.power.carunit).
 on property:sys.boot_completed=1
@@ -14,3 +24,10 @@ on property:sys.boot_completed=1
     # (swap.rc sets 100 on boot) competes less with decode for CPU.
     write /sys/block/mmcblk0/queue/scheduler noop
     write /proc/sys/vm/swappiness 30
+
+    # Wi-Fi receive packet processing on CPU1-3, away from CPU0 (display vsync, UI).
+    write /sys/class/net/wlan0/queues/rx-0/rps_cpus e
+
+# SoftAP start for CarPlay; wlan0 stays registered, but rewrite in case it was recreated.
+on property:init.svc.hostapd=running
+    write /sys/class/net/wlan0/queues/rx-0/rps_cpus e

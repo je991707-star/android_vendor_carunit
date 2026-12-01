@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Keep DiPlay out of Doze / App Standby so CarPlay keeps streaming in the background. -->
-<config>
-    <allow-in-power-save package="com.shihab.diplay" />
-</config>

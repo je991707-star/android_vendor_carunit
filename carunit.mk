@@ -5,8 +5,7 @@ PRODUCT_PACKAGES += \
     RemovePackages
 
 PRODUCT_COPY_FILES += \
-    device/samsung/gtelwifi/carunit/init.carunit.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.carunit.rc \
-    device/samsung/gtelwifi/carunit/carunit_diplay_whitelist.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysconfig/carunit_diplay_whitelist.xml
+    device/samsung/gtelwifi/carunit/init.carunit.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.carunit.rc
 
 DEVICE_PACKAGE_OVERLAYS += device/samsung/gtelwifi/carunit/overlay
 
