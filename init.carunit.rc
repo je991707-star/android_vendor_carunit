@@ -2,3 +2,15 @@
 # floors are applied by the power HAL (ro.vendor.power.carunit).
 on property:sys.boot_completed=1
     write /sys/kernel/mm/ksm/run 0
+
+    # CarPlay over the Wi-Fi SoftAP: no slow start after idle (frames come in
+    # bursts after a still screen), low-latency TCP and 2 MB socket buffer caps.
+    write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
+    write /proc/sys/net/ipv4/tcp_low_latency 1
+    write /proc/sys/net/core/rmem_max 2097152
+    write /proc/sys/net/core/wmem_max 2097152
+
+    # eMMC needs no seek-ordering scheduler; lower swappiness so zram compression
+    # (swap.rc sets 100 on boot) competes less with decode for CPU.
+    write /sys/block/mmcblk0/queue/scheduler noop
+    write /proc/sys/vm/swappiness 30

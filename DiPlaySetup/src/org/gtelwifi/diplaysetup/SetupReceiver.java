@@ -7,7 +7,9 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.os.IDeviceIdleController;
 import android.os.Process;
+import android.os.ServiceManager;
 import android.util.Log;
 
 import java.security.MessageDigest;
@@ -63,6 +65,15 @@ public class SetupReceiver extends BroadcastReceiver {
         int uid = info.applicationInfo.uid;
         for (int op : APP_OPS) {
             appOps.setMode(op, uid, PKG, AppOpsManager.MODE_ALLOWED);
+        }
+        // sysconfig <allow-in-power-save> only covers system apps; DiPlay is user-installed,
+        // so add it to the persisted user whitelist to keep CarPlay out of Doze / standby.
+        try {
+            IDeviceIdleController.Stub.asInterface(
+                    ServiceManager.getService(Context.DEVICE_IDLE_CONTROLLER))
+                    .addPowerSaveWhitelistApp(PKG);
+        } catch (Exception e) {
+            Log.w(TAG, "power-save whitelist failed", e);
         }
         Log.i(TAG, "granted DiPlay permissions (uid " + uid + ")");
     }
