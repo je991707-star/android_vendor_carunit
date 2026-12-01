@@ -1,5 +1,6 @@
 # Car-unit build: DiPlay CarPlay screen with a trimmed app set.
 PRODUCT_PACKAGES += \
+    CarHome \
     DiPlaySetup \
     RemovePackages
 

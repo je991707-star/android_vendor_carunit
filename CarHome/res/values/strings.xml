@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Home</string>
+    <string name="open_carplay">CarPlay (DiPlay)</string>
+    <string name="diplay_missing">DiPlay is not installed</string>
+</resources>

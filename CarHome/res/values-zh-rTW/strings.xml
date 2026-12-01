@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">車機主畫面</string>
+    <string name="open_carplay">開啟 CarPlay（DiPlay）</string>
+    <string name="diplay_missing">尚未安裝 DiPlay</string>
+</resources>
