@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 24dp corners for every Material dialog (?android:attr/dialogCornerRadius).
+         vendor/lineage/overlay/common sets 8dp in values/ and comes first in
+         DEVICE_PACKAGE_OVERLAYS, so this lives in the more specific sw600dp bucket
+         (the 961x600dp panel always matches it). -->
+    <dimen name="config_dialogCornerRadius">24dp</dimen>
+</resources>

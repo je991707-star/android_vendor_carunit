@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Files app at night (the car unit's default): black window, charcoal tiles and
+         toolbar, blue only as the accent, instead of Material greys under a bright blue bar. -->
+    <color name="window_background">#FF000000</color>
+    <color name="drawer_background">#FF1C1C1E</color>
+    <color name="drawer_border">#FF1C1C1E</color>
+    <color name="directory_background">#FF000000</color>
+    <color name="tool_bar_color">#FF1C1C1E</color>
+    <color name="primary">#FF1C1C1E</color>
+    <color name="primary_dark">#FF000000</color>
+    <color name="accent">#FF2D7FF9</color>
+    <color name="text_cursor">#FF2D7FF9</color>
+    <color name="root_title_color">#FFE2E5EA</color>
+    <color name="root_details_color">#FF989CA6</color>
+    <color name="root_focus_color">#FF2C2C2E</color>
+    <color name="item_hover_color">#FF2C2C2E</color>
+    <color name="sort_widget_text_color">#FFE2E5EA</color>
+    <color name="root_icon_color">#FF989CA6</color>
+    <color name="doc_icon_color">#FF989CA6</color>
+    <color name="item_doc_title">#FFE2E5EA</color>
+    <color name="item_doc_details">#FF989CA6</color>
+    <color name="item_doc_background">#FF1C1C1E</color>
+    <color name="item_doc_background_disabled">#FF121214</color>
+</resources>

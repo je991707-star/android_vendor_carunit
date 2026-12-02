@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night mode on from first boot: DayNight apps (DocumentsUI) start dark, and SystemUI's
+         auto style then enables Lineage's dark RRO (restyled in ../packages/overlays/Lineage).
+         Only the default: Settings.Secure.ui_night_mode wins once set. -->
+    <integer name="config_defaultNightMode">2</integer>
+</resources>

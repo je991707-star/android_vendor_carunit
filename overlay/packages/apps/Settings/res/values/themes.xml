@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Car-unit Settings: framework Theme.DeviceDefault.Settings is already dark (core overlay);
+         these add taller rows, larger summaries and a dark action bar / switch bar. -->
+    <style name="Theme.Settings" parent="Theme.SettingsBase">
+        <item name="preferenceTheme">@style/PreferenceTheme</item>
+        <item name="android:listPreferredItemHeight">72dip</item>
+        <item name="android:listPreferredItemHeightSmall">64dp</item>
+        <item name="android:listPreferredItemPaddingLeft">24dp</item>
+        <item name="android:listPreferredItemPaddingStart">24dp</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.CarSummary</item>
+        <item name="*android:preferenceHeaderPanelStyle">@style/PreferenceHeaderPanelSinglePane</item>
+        <item name="*android:preferencePanelStyle">@style/PreferencePanelSinglePane</item>
+        <item name="*android:preferenceListStyle">@style/PreferenceHeaderListSinglePane</item>
+        <item name="*android:preferenceFragmentListStyle">@style/PreferenceFragmentListSinglePane</item>
+        <item name="*android:preferenceFragmentPaddingSide">@dimen/settings_side_margin</item>
+
+        <item name="fingerprint_layout_theme">@style/FingerprintLayoutTheme</item>
+        <item name="ic_menu_moreoverflow">@*android:drawable/ic_menu_moreoverflow_holo_dark</item>
+        <item name="wifi_signal">@drawable/wifi_signal</item>
+        <item name="wifi_signal_color">?android:attr/colorAccent</item>
+        <item name="wifi_friction">@drawable/wifi_friction</item>
+        <item name="side_margin">@dimen/settings_side_margin</item>
+        <item name="suwListItemIconColor">?android:attr/colorAccent</item>
+
+        <!-- Redefine the ActionBar style for contentInsetStart -->
+        <item name="android:actionBarStyle">@style/Theme.ActionBar</item>
+
+        <item name="switchBarTheme">@style/ThemeOverlay.SwitchBar.Settings</item>
+
+        <item name="preferenceBackgroundColor">@drawable/preference_background</item>
+
+        <!-- For all Alert Dialogs -->
+        <item name="android:alertDialogTheme">@style/Theme.AlertDialog</item>
+
+        <item name="*android:lockPatternStyle">@style/LockPatternStyle.Setup</item>
+
+        <!-- For battery status icons in -->
+        <item name="batteryGoodColor">@color/battery_good_color_light</item>
+        <item name="batteryMaybeColor">@color/battery_maybe_color_light</item>
+        <item name="batteryBadColor">@color/battery_bad_color_light</item>
+    </style>
+
+    <style name="Theme.ActionBar" parent="@android:style/Widget.DeviceDefault.ActionBar.Solid">
+        <item name="android:contentInsetStart">@dimen/actionbar_contentInsetStart</item>
+    </style>
+
+    <style name="ThemeOverlay.SwitchBar.Settings" parent="@android:style/ThemeOverlay.Material.ActionBar">
+        <item name="android:textColorPrimary">#FFE2E5EA</item>
+        <item name="switchBarMarginStart">@dimen/switchbar_subsettings_margin_start</item>
+        <item name="switchBarMarginEnd">@dimen/switchbar_subsettings_margin_end</item>
+        <item name="switchBarBackgroundColor">#FF2C2C2E</item>
+        <item name="switchBarBackgroundActivatedColor">#FF1C1C1E</item>
+    </style>
+
+    <!-- Preference titles (support preference_material) and the summary line. -->
+    <style name="Preference_TextAppearanceMaterialSubhead">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.CarSummary" parent="@android:style/TextAppearance.Material.Small">
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Homepage suggestion band: black like the window so the #1C1C1E cards stand out. -->
+    <style name="SuggestionConditionStyle">
+        <item name="android:background">?android:attr/colorBackground</item>
+    </style>
+
+    <!-- Homepage tiles. -->
+    <style name="TextAppearance.TileTitle" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Car-unit dark Settings themes, same idea as packages/overlays/Lineage/black (which only
+         swaps these styles) but static, so the device boots dark, and in the CarHome palette:
+         black canvas, #1C1C1E surfaces, #2D7FF9 accent. Light themes used by other apps stay
+         as they are. -->
+    <style name="Theme.DeviceDefault.Settings" parent="Theme.Material">
+        <item name="actionBarStyle">@style/Widget.DeviceDefault.ActionBar.Solid</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.Material.Dark.ActionBar</item>
+        <item name="popupTheme">@style/ThemeOverlay.Material.Dark</item>
+        <item name="homeAsUpIndicator">@drawable/ic_ab_back_material</item>
+
+        <item name="colorBackground">#FF000000</item>
+        <item name="colorBackgroundFloating">#FF1C1C1E</item>
+        <item name="colorPrimary">#FF1C1C1E</item>
+        <item name="colorPrimaryDark">#FF000000</item>
+        <item name="colorSecondary">#FF1C1C1E</item>
+        <item name="colorAccent">#FF2D7FF9</item>
+        <item name="colorError">@color/error_color_device_default_dark</item>
+        <item name="colorEdgeEffect">#FF989CA6</item>
+
+        <item name="navigationBarDividerColor">#00000000</item>
+        <item name="navigationBarColor">#FF000000</item>
+        <item name="windowLightNavigationBar">false</item>
+        <item name="windowLightStatusBar">false</item>
+
+        <item name="dialogCornerRadius">@dimen/config_dialogCornerRadius</item>
+        <item name="dialogTheme">@style/Theme.Material.Settings.BaseDialog</item>
+        <item name="alertDialogTheme">@style/Theme.Material.Settings.Dialog.BaseAlert</item>
+
+        <item name="textAppearanceButton">@style/TextAppearance.DeviceDefault.Widget.Button</item>
+        <item name="buttonCornerRadius">@dimen/config_buttonCornerRadius</item>
+        <item name="buttonBarButtonStyle">@style/Widget.DeviceDefault.Button.ButtonBar.AlertDialog</item>
+        <item name="colorProgressBackgroundNormal">@color/config_progress_background_tint</item>
+        <item name="progressBarCornerRadius">@dimen/config_progressBarCornerRadius</item>
+        <item name="toolbarStyle">@style/Widget.DeviceDefault.Toolbar</item>
+    </style>
+
+    <style name="Theme.Material.Settings.BaseDialog" parent="Theme.Material.BaseDialog">
+        <item name="colorPrimary">#FF1C1C1E</item>
+        <item name="colorPrimaryDark">#FF000000</item>
+        <item name="colorSecondary">#FF1C1C1E</item>
+        <item name="colorAccent">#FF2D7FF9</item>
+        <item name="colorBackground">#FF1C1C1E</item>
+        <item name="colorBackgroundFloating">#FF1C1C1E</item>
+    </style>
+
+    <style name="Theme.Material.Settings.Dialog.BaseAlert" parent="Theme.Material.Dialog.BaseAlert">
+        <item name="colorPrimary">#FF1C1C1E</item>
+        <item name="colorPrimaryDark">#FF000000</item>
+        <item name="colorSecondary">#FF1C1C1E</item>
+        <item name="colorAccent">#FF2D7FF9</item>
+        <item name="colorBackground">#FF1C1C1E</item>
+        <item name="colorBackgroundFloating">#FF1C1C1E</item>
+    </style>
+
+    <!-- Settings' Theme.AlertDialog parent: same items as stock, accent and nested alert
+         theme switched to the dark car palette. -->
+    <style name="Theme.DeviceDefault.Settings.Dialog.Alert" parent="Theme.Material.Settings.Dialog.Alert">
+        <item name="windowTitleStyle">@style/DialogWindowTitle.DeviceDefault</item>
+        <item name="windowAnimationStyle">@style/Animation.DeviceDefault.Dialog</item>
+        <item name="colorPrimary">#FF1C1C1E</item>
+        <item name="colorPrimaryDark">#FF000000</item>
+        <item name="colorSecondary">#FF1C1C1E</item>
+        <item name="colorAccent">#FF2D7FF9</item>
+        <item name="colorError">@color/error_color_device_default_dark</item>
+        <item name="dialogCornerRadius">@dimen/config_dialogCornerRadius</item>
+        <item name="alertDialogTheme">@style/Theme.Material.Settings.Dialog.BaseAlert</item>
+        <item name="textAppearanceButton">@style/TextAppearance.DeviceDefault.Widget.Button</item>
+        <item name="buttonCornerRadius">@dimen/config_buttonCornerRadius</item>
+        <item name="buttonBarButtonStyle">@style/Widget.DeviceDefault.Button.ButtonBar.AlertDialog</item>
+        <item name="colorProgressBackgroundNormal">@color/config_progress_background_tint</item>
+        <item name="progressBarCornerRadius">@dimen/config_progressBarCornerRadius</item>
+        <item name="toolbarStyle">@style/Widget.DeviceDefault.Toolbar</item>
+    </style>
+
+    <style name="TextAppearance.Toast">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="textSize">15sp</item>
+    </style>
+</resources>

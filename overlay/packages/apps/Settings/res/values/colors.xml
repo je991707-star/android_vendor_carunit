@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CardView picks cardview_dark_background on the black theme (search bar, suggestions). -->
+    <color name="cardview_dark_background">#FF1C1C1E</color>
+    <!-- Neutral icon plates on the homepage instead of a rainbow of category colours. -->
+    <color name="homepage_network_background">#FF2C2C2E</color>
+    <color name="homepage_connected_device_background">#FF2C2C2E</color>
+    <color name="homepage_app_and_notification_background">#FF2C2C2E</color>
+    <color name="homepage_battery_background">#FF2C2C2E</color>
+    <color name="homepage_display_background">#FF2C2C2E</color>
+    <color name="homepage_sound_background">#FF2C2C2E</color>
+    <color name="homepage_storage_background">#FF2C2C2E</color>
+    <color name="homepage_security_background">#FF2C2C2E</color>
+    <color name="homepage_accounts_background">#FF2C2C2E</color>
+    <color name="homepage_accessibility_background">#FF2C2C2E</color>
+    <color name="homepage_system_background">#FF2C2C2E</color>
+    <color name="homepage_about_background">#FF2C2C2E</color>
+    <color name="homepage_support_background">#FF2C2C2E</color>
+    <color name="homepage_generic_icon_background">#FF2C2C2E</color>
+</resources>

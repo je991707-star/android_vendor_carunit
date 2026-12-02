@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lineage's dark/black style RROs (enabled by SystemUI when night mode is on, which the
+         car unit defaults to) restyled to the car-unit palette, so they match the static
+         framework overlay instead of Material greys. An RRO built here can only override the
+         styles the base RRO already defines. -->
+    <style name="Theme.DeviceDefault.QuickSettings" parent="@*android:style/Theme.DeviceDefault">
+        <item name="android:colorPrimary">#FF1C1C1E</item>
+        <item name="android:colorPrimaryDark">#FF000000</item>
+        <item name="android:colorSecondary">#FF1C1C1E</item>
+        <item name="android:colorAccent">#FF2D7FF9</item>
+        <item name="android:colorControlNormal">?android:attr/textColorPrimary</item>
+        <item name="android:colorBackgroundFloating">#FF1C1C1E</item>
+    </style>
+
+    <style name="Theme.DeviceDefault.QuickSettings.Dialog" parent="@*android:style/Theme.DeviceDefault.Dialog">
+        <item name="android:colorPrimary">#FF1C1C1E</item>
+        <item name="android:colorSecondary">#FF1C1C1E</item>
+        <item name="android:colorAccent">#FF2D7FF9</item>
+        <item name="android:colorBackground">#FF1C1C1E</item>
+    </style>
+
+    <style name="Theme.DeviceDefault.Settings" parent="@*android:style/Theme.Material">
+        <item name="android:actionBarStyle">@android:style/Widget.DeviceDefault.ActionBar.Solid</item>
+        <item name="android:actionBarTheme">@android:style/ThemeOverlay.Material.Dark.ActionBar</item>
+        <item name="android:popupTheme">@android:style/ThemeOverlay.Material.Dark</item>
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:colorBackgroundFloating">#FF1C1C1E</item>
+        <item name="android:colorPrimary">#FF1C1C1E</item>
+        <item name="android:colorPrimaryDark">#FF000000</item>
+        <item name="android:colorSecondary">#FF1C1C1E</item>
+        <item name="android:colorAccent">#FF2D7FF9</item>
+        <item name="android:colorEdgeEffect">#FF989CA6</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:dialogCornerRadius">@*android:dimen/config_dialogCornerRadius</item>
+        <item name="android:alertDialogTheme">@*android:style/Theme.Material.Settings.Dialog.BaseAlert</item>
+    </style>
+
+    <style name="Theme.Material.Settings.Dialog.BaseAlert" parent="@*android:style/Theme.Material.Dialog.BaseAlert">
+        <item name="android:colorPrimary">#FF1C1C1E</item>
+        <item name="android:colorPrimaryDark">#FF000000</item>
+        <item name="android:colorAccent">#FF2D7FF9</item>
+        <item name="android:colorBackground">#FF1C1C1E</item>
+        <item name="android:colorBackgroundFloating">#FF1C1C1E</item>
+    </style>
+</resources>

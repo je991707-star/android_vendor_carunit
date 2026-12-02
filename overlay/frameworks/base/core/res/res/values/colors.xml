@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark-theme text in the car-unit palette: soft white instead of pure white,
+         grey secondary. Feeds primary/secondary_text_material_dark (disabled states kept). -->
+    <color name="primary_text_default_material_dark">#FFE2E5EA</color>
+    <color name="secondary_text_default_material_dark">#FF989CA6</color>
+</resources>
