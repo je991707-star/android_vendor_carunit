@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Neutral OneUI-dark greys, no outlines; white marks what is on. The blue accent is
+    <!-- Neutral OneUI-dark greys, no outlines; soft silver marks what is on (pure white glares at night). The blue accent is
          only for switch tracks. -->
     <color name="canvas">#FF000000</color>
     <color name="surface">#FF1C1C1E</color>
     <color name="surface2">#FF2C2C2E</color>
     <color name="surface3">#FF3A3A3C</color>
-    <color name="active">#FFF2F2F7</color>
-    <color name="on_active">#FF111113</color>
-    <color name="on_active2">#FF55555A</color>
+    <color name="active">#FFC4C8D0</color>
+    <color name="on_active">#FF121316</color>
+    <color name="on_active2">#FF484B52</color>
     <color name="accent">#FF2D7FF9</color>
-    <color name="text">#FFF5F5F7</color>
-    <color name="text2">#FF8E8E93</color>
+    <color name="text">#FFE2E5EA</color>
+    <color name="text2">#FF989CA6</color>
+    <color name="date">#FFA4A8B0</color>
+    <color name="dock_label">#FFA0A4AC</color>
     <color name="divider">#14FFFFFF</color>
 </resources>

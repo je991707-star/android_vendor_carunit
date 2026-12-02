@@ -169,13 +169,14 @@
                     <TextClock
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="-0.02"
                         android:fontFeatureSettings="tnum"
                         android:format12Hour="HH:mm"
                         android:format24Hour="HH:mm"
                         android:includeFontPadding="false"
                         android:textColor="@color/text"
-                        android:textSize="64sp" />
+                        android:textSize="60sp" />
                     <TextClock
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -183,8 +184,9 @@
                         android:fontFeatureSettings="tnum"
                         android:format12Hour="@string/date_format"
                         android:format24Hour="@string/date_format"
-                        android:textColor="@color/text2"
-                        android:textSize="16sp" />
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/date"
+                        android:textSize="18sp" />
                 </LinearLayout>
                 <TextView
                     android:id="@+id/battery"
@@ -281,8 +283,8 @@
                 android:paddingStart="16dp"
                 android:text="@string/drawer_title"
                 android:textColor="@color/text"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+                android:fontFamily="sans-serif-medium"
+                android:textSize="26sp" />
             <ImageButton
                 android:layout_width="64dp"
                 android:layout_height="64dp"
