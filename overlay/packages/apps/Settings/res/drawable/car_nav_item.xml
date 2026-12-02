@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two-pane category rail row: transparent, #1C1C1E capsule only for the open category
+     (DashboardAdapter sets activated), like CarSettingsActivity's left rail. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="2dp"
+    android:insetBottom="2dp">
+    <ripple android:color="#26FFFFFF">
+        <item android:id="@android:id/mask">
+            <shape>
+                <corners android:radius="18dp" />
+                <solid android:color="#FFFFFFFF" />
+            </shape>
+        </item>
+        <item>
+            <selector>
+                <item android:state_activated="true">
+                    <shape>
+                        <corners android:radius="18dp" />
+                        <solid android:color="#FF1C1C1E" />
+                    </shape>
+                </item>
+                <item android:drawable="@android:color/transparent" />
+            </selector>
+        </item>
+    </ripple>
+</inset>

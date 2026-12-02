@@ -146,7 +146,7 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:paddingStart="12dp"
-                            android:paddingEnd="8dp">
+                            android:paddingEnd="12dp">
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -171,6 +171,8 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
                     </LinearLayout>
+
+                    <View style="@style/RowDivider" />
 
                     <TextView style="@style/LinkButton" android:onClick="openWifiSettings"
                         android:drawableStart="@drawable/ic_wifi"
@@ -205,6 +207,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
+                        <View style="@style/RowDivider" />
                         <TextView style="@style/LinkButton" android:onClick="openBluetoothSettings"
                             android:drawableStart="@drawable/ic_bluetooth"
                             android:text="@string/link_bluetooth" />
@@ -218,7 +221,7 @@
                 android:orientation="vertical" android:visibility="gone">
                 <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
                     android:text="@string/group_brightness" />
-                <LinearLayout style="@style/Group" android:padding="22dp">
+                <LinearLayout style="@style/GroupBlock">
                     <LinearLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:orientation="horizontal">
                         <TextView style="@style/RowTitle" android:layout_width="0dp"
@@ -244,7 +247,7 @@
                 </LinearLayout>
 
                 <TextView style="@style/GroupLabel" android:text="@string/group_timeout" />
-                <LinearLayout style="@style/Group" android:padding="18dp">
+                <LinearLayout style="@style/GroupBlock">
                     <LinearLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:orientation="horizontal">
                         <TextView android:id="@+id/btn_timeout_1m" style="@style/QuickPill"
@@ -279,7 +282,7 @@
                 android:orientation="vertical" android:visibility="gone">
                 <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
                     android:text="@string/group_volume" />
-                <LinearLayout style="@style/Group" android:padding="22dp">
+                <LinearLayout style="@style/GroupBlock">
                     <LinearLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:orientation="horizontal">
                         <TextView style="@style/RowTitle" android:layout_width="0dp"
@@ -320,6 +323,7 @@
                         </LinearLayout>
                         <Switch android:id="@+id/sw_24h" style="@style/CarSwitch" />
                     </LinearLayout>
+                    <View style="@style/RowDivider" />
                     <TextView style="@style/LinkButton" android:onClick="openDateSettings"
                         android:drawableStart="@drawable/ic_clock"
                         android:text="@string/link_date_time" />

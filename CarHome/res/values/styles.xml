@@ -122,17 +122,20 @@
     <style name="Group">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginBottom">20dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
         <item name="android:background">@drawable/card</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:padding">12dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
     </style>
 
     <!-- A whole row is the toggle; its Switch only shows the state. -->
     <style name="SwitchRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">80dp</item>
+        <item name="android:minHeight">68dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">12dp</item>
@@ -214,12 +217,29 @@
     </style>
 
     <!-- Link to a stock Settings page, full width with a chevron. -->
-    <style name="LinkButton" parent="PillButton">
+    <!-- Flat jump row inside a card (icon + title + chevron), same grid as ActionRow. -->
+    <style name="LinkButton">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:background">@drawable/ripple_capsule</item>
         <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:drawablePadding">16dp</item>
         <item name="android:drawableEnd">@drawable/ic_chevron</item>
         <item name="android:drawableTint">@color/text2</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Card holding a block (slider, pill row) instead of rows: 20dp all round puts its
+         content on the same 20dp line as row text in Group cards and the GroupLabel. -->
+    <style name="GroupBlock" parent="Group">
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">18dp</item>
+        <item name="android:paddingBottom">20dp</item>
     </style>
 
     <style name="QuickPill" parent="PillButton">
@@ -236,7 +256,7 @@
     <style name="ActionRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">72dp</item>
+        <item name="android:minHeight">64dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">12dp</item>

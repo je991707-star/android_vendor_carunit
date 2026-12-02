@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two-pane top level, sub pages kept in the right pane, no suggestion cards. -->
+    <bool name="config_carunit_two_pane">true</bool>
+</resources>

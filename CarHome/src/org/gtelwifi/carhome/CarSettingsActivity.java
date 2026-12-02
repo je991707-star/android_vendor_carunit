@@ -442,7 +442,7 @@ public class CarSettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        row.setMinimumHeight(dp(68));
+        row.setMinimumHeight(dp(64));
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(12), dp(8), dp(12), dp(8));
@@ -495,7 +495,7 @@ public class CarSettingsActivity extends Activity {
         TextView tv = new TextView(this);
         tv.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        tv.setPadding(dp(14), dp(14), dp(14), dp(14));
+        tv.setPadding(dp(12), dp(14), dp(12), dp(14));
         tv.setText(textRes);
         tv.setTextColor(getColor(R.color.text2));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);

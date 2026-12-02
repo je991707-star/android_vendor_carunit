@@ -67,6 +67,15 @@
         <item name="switchBarBackgroundActivatedColor">#FF1D2C42</item>
     </style>
 
+    <!-- No vertical scrollbar: it was drawn over the right rounded edge of the cards. -->
+    <style name="PreferenceTheme" parent="@style/PreferenceThemeOverlay.SettingsBase">
+        <item name="preferenceFragmentStyle">@style/SettingsPreferenceFragmentStyle</item>
+        <item name="apnPreferenceStyle">@style/ApnPreference</item>
+        <item name="seekBarPreferenceStyle">@style/SettingsSeekBarPreference</item>
+        <item name="twoStateButtonPreferenceStyle">@style/TwoStateButtonPreference</item>
+        <item name="android:scrollbars">none</item>
+    </style>
+
     <!-- All support preferences use the rounded charcoal card layout without AOSP divider lines. -->
     <style name="PreferenceFragmentStyle.SettingsBase" parent="@*android:style/PreferenceFragment.Material">
         <item name="allowDividerAfterLastItem">false</item>

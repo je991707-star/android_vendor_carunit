@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- sw600dp versions of the grid in values/dimens.xml (stock sw600dp values win otherwise). -->
+    <dimen name="settings_side_margin">58dp</dimen>
+    <dimen name="switchbar_margin_start">22dp</dimen>
+    <dimen name="switchbar_margin_end">20dp</dimen>
+    <dimen name="switchbar_subsettings_margin_start">22dp</dimen>
+    <dimen name="switchbar_subsettings_margin_end">20dp</dimen>
     <!-- SM-T560 matches sw600dp; override stock 0dp side margin and 80dp switchbar indent. -->
-    <dimen name="settings_side_margin">48dp</dimen>
     <dimen name="actionbar_contentInsetStart">48dp</dimen>
     <dimen name="actionbar_subsettings_contentInsetStart">48dp</dimen>
-    <dimen name="switchbar_margin_start">24dp</dimen>
-    <dimen name="switchbar_margin_end">24dp</dimen>
-    <dimen name="switchbar_subsettings_margin_start">24dp</dimen>
-    <dimen name="switchbar_subsettings_margin_end">24dp</dimen>
     <dimen name="search_bar_height">56dp</dimen>
     <dimen name="search_bar_half_height">28dp</dimen>
 </resources>
