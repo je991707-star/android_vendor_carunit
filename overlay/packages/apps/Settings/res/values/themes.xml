@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Car-unit Settings: framework Theme.DeviceDefault.Settings is already dark (core overlay);
-         these add taller rows, larger summaries and a dark action bar / switch bar. -->
+    <!-- Car-unit Settings: OneUI-dark aesthetic with pure-black seamless ActionBar,
+         floating rounded SwitchBar, 48dp side margins, and rounded charcoal preference cards. -->
     <style name="Theme.Settings" parent="Theme.SettingsBase">
         <item name="preferenceTheme">@style/PreferenceTheme</item>
-        <item name="android:listPreferredItemHeight">72dip</item>
-        <item name="android:listPreferredItemHeightSmall">64dp</item>
-        <item name="android:listPreferredItemPaddingLeft">24dp</item>
-        <item name="android:listPreferredItemPaddingStart">24dp</item>
+        <item name="android:listPreferredItemHeight">76dip</item>
+        <item name="android:listPreferredItemHeightSmall">68dp</item>
+        <item name="android:listPreferredItemPaddingLeft">22dp</item>
+        <item name="android:listPreferredItemPaddingStart">22dp</item>
+        <item name="android:listDivider">@null</item>
         <item name="android:textAppearanceSmall">@style/TextAppearance.CarSummary</item>
         <item name="*android:preferenceHeaderPanelStyle">@style/PreferenceHeaderPanelSinglePane</item>
         <item name="*android:preferencePanelStyle">@style/PreferencePanelSinglePane</item>
@@ -23,7 +24,7 @@
         <item name="side_margin">@dimen/settings_side_margin</item>
         <item name="suwListItemIconColor">?android:attr/colorAccent</item>
 
-        <!-- Redefine the ActionBar style for contentInsetStart -->
+        <!-- Seamless pure-black ActionBar with medium-weight title. -->
         <item name="android:actionBarStyle">@style/Theme.ActionBar</item>
 
         <item name="switchBarTheme">@style/ThemeOverlay.SwitchBar.Settings</item>
@@ -35,25 +36,91 @@
 
         <item name="*android:lockPatternStyle">@style/LockPatternStyle.Setup</item>
 
-        <!-- For battery status icons in -->
+        <!-- For battery status icons -->
         <item name="batteryGoodColor">@color/battery_good_color_light</item>
         <item name="batteryMaybeColor">@color/battery_maybe_color_light</item>
         <item name="batteryBadColor">@color/battery_bad_color_light</item>
     </style>
 
     <style name="Theme.ActionBar" parent="@android:style/Widget.DeviceDefault.ActionBar.Solid">
+        <item name="android:background">#FF000000</item>
+        <item name="android:elevation">0dp</item>
         <item name="android:contentInsetStart">@dimen/actionbar_contentInsetStart</item>
+        <item name="android:titleTextStyle">@style/TextAppearance.CarActionBarTitle</item>
+    </style>
+
+    <style name="Theme.ActionBar.SubSettings" parent="Theme.ActionBar">
+        <item name="android:contentInsetStart">@dimen/actionbar_subsettings_contentInsetStart</item>
+    </style>
+
+    <style name="TextAppearance.CarActionBarTitle" parent="@android:style/TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">#FFE2E5EA</item>
     </style>
 
     <style name="ThemeOverlay.SwitchBar.Settings" parent="@android:style/ThemeOverlay.Material.ActionBar">
         <item name="android:textColorPrimary">#FFE2E5EA</item>
         <item name="switchBarMarginStart">@dimen/switchbar_subsettings_margin_start</item>
         <item name="switchBarMarginEnd">@dimen/switchbar_subsettings_margin_end</item>
-        <item name="switchBarBackgroundColor">#FF2C2C2E</item>
-        <item name="switchBarBackgroundActivatedColor">#FF1C1C1E</item>
+        <item name="switchBarBackgroundColor">#FF1C1C1E</item>
+        <item name="switchBarBackgroundActivatedColor">#FF1D2C42</item>
     </style>
 
-    <!-- Preference titles (support preference_material) and the summary line. -->
+    <!-- All support preferences use the rounded charcoal card layout without AOSP divider lines. -->
+    <style name="PreferenceFragmentStyle.SettingsBase" parent="@*android:style/PreferenceFragment.Material">
+        <item name="allowDividerAfterLastItem">false</item>
+        <item name="android:divider">@null</item>
+        <item name="android:dividerHeight">0dp</item>
+    </style>
+
+    <style name="Preference.SettingsBase" parent="@style/Preference.Material">
+        <item name="android:layout">@layout/car_preference_card</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Screen.SettingsBase" parent="@style/Preference.PreferenceScreen.Material">
+        <item name="android:layout">@layout/car_preference_card</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.SwitchPreference.SettingsBase" parent="@style/Preference.SwitchPreference.Material">
+        <item name="android:layout">@layout/car_preference_card</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="singleLineTitle">false</item>
+    </style>
+
+    <style name="Preference.CheckBoxPreference.SettingsBase" parent="@style/Preference.CheckBoxPreference.Material">
+        <item name="android:layout">@layout/car_preference_card</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="singleLineTitle">false</item>
+    </style>
+
+    <style name="Preference.EditTextPreference.SettingsBase"
+           parent="@style/Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/car_preference_card</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="singleLineTitle">false</item>
+    </style>
+
+    <style name="Preference.Category.SettingsBase" parent="@style/Preference.Category.Material">
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="android:layout">@layout/preference_category_material_settings</item>
+    </style>
+
+    <!-- Preference titles and summary line. -->
     <style name="Preference_TextAppearanceMaterialSubhead">
         <item name="android:textSize">18sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -65,14 +132,14 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <!-- Homepage suggestion band: black like the window so the #1C1C1E cards stand out. -->
+    <!-- Homepage suggestion band: pure black so rounded #1C1C1E cards stand out. -->
     <style name="SuggestionConditionStyle">
         <item name="android:background">?android:attr/colorBackground</item>
     </style>
 
     <!-- Homepage tiles. -->
     <style name="TextAppearance.TileTitle" parent="@android:style/TextAppearance.Material.Subhead">
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">19sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 </resources>

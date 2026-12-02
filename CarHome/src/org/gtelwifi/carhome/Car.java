@@ -128,6 +128,35 @@ final class Car {
         }
     }
 
+    static String apPassword(Context c) {
+        try {
+            WifiConfiguration conf = c.getSystemService(WifiManager.class).getWifiApConfiguration();
+            if (conf == null || conf.allowedKeyManagement.get(WifiConfiguration.KeyMgmt.NONE)) {
+                return null;
+            }
+            return conf.preSharedKey;
+        } catch (SecurityException e) {
+            return null;
+        }
+    }
+
+    static boolean setApConfig(Context c, String newSsid, String newPassword) {
+        try {
+            WifiManager wm = c.getSystemService(WifiManager.class);
+            WifiConfiguration conf = wm.getWifiApConfiguration();
+            if (conf == null) conf = new WifiConfiguration();
+            if (newSsid != null) conf.SSID = newSsid;
+            if (newPassword != null) {
+                conf.preSharedKey = newPassword;
+                conf.allowedKeyManagement.clear();
+                conf.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA2_PSK);
+            }
+            return wm.setWifiApConfiguration(conf);
+        } catch (SecurityException e) {
+            return false;
+        }
+    }
+
     /** Same call Settings' tether switch makes; falls back to the Settings page if refused. */
     static void setHotspot(Context c, boolean on) {
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
@@ -194,6 +223,32 @@ final class Car {
         } catch (SecurityException e) {
             Toast.makeText(c, R.string.rotate_failed, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // ---- screen sleep timeout & clock format
+
+    static final int TIMEOUT_1M = 60_000;
+    static final int TIMEOUT_5M = 300_000;
+    static final int TIMEOUT_30M = 1_800_000;
+    static final int TIMEOUT_NEVER = Integer.MAX_VALUE;
+
+    static int screenTimeout(Context c) {
+        return Settings.System.getInt(c.getContentResolver(),
+                Settings.System.SCREEN_OFF_TIMEOUT, TIMEOUT_5M);
+    }
+
+    static void setScreenTimeout(Context c, int ms) {
+        Settings.System.putInt(c.getContentResolver(),
+                Settings.System.SCREEN_OFF_TIMEOUT, ms);
+    }
+
+    static boolean is24Hour(Context c) {
+        return android.text.format.DateFormat.is24HourFormat(c);
+    }
+
+    static void set24Hour(Context c, boolean h24) {
+        Settings.System.putString(c.getContentResolver(),
+                Settings.System.TIME_12_24, h24 ? "24" : "12");
     }
 
     // ---- capsule sliders (layout/slider.xml)

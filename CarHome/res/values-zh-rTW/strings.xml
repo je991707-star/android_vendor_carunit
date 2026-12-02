@@ -37,30 +37,67 @@
 
     <string name="settings_title">設定</string>
     <string name="back_home">返回主畫面</string>
-    <string name="tab_network">網路與熱點</string>
-    <string name="tab_bluetooth">藍牙連線</string>
-    <string name="tab_display">顯示與亮度</string>
+    <string name="tab_network">熱點與 Wi-Fi</string>
+    <string name="tab_bluetooth">藍牙裝置</string>
+    <string name="tab_display">顯示與畫面</string>
     <string name="tab_sound">音效與音量</string>
-    <string name="tab_system">畫面與系統</string>
+    <string name="tab_system">系統與時間</string>
 
     <string name="group_hotspot">Wi-Fi 熱點</string>
-    <string name="group_wifi">Wi-Fi</string>
-    <string name="group_brightness">亮度</string>
-    <string name="group_volume">音量</string>
-    <string name="group_screen">畫面</string>
+    <string name="group_wifi">Wi-Fi 網路</string>
+    <string name="group_bt_paired">已配對裝置</string>
+    <string name="group_brightness">螢幕亮度</string>
+    <string name="group_timeout">螢幕休眠</string>
+    <string name="group_volume">媒體音量</string>
+    <string name="group_screen">畫面方向</string>
+    <string name="group_time">時間與日期</string>
     <string name="group_about">系統資訊</string>
 
     <string name="row_hotspot">Wi-Fi 熱點</string>
+    <string name="row_ap_ssid">熱點名稱</string>
+    <string name="row_ap_password">熱點密碼</string>
+    <string name="ap_open">無密碼（開放）</string>
+    <string name="edit_ap_ssid_title">修改熱點名稱</string>
+    <string name="edit_ap_pass_title">修改熱點密碼</string>
+    <string name="ap_pass_hint">至少 8 個字元</string>
+    <string name="ap_pass_too_short">密碼至少需 8 個字元</string>
+    <string name="ap_saved_restarting">已儲存，正在重啟熱點…</string>
+    <string name="saved">已儲存</string>
+    <string name="cancel">取消</string>
+    <string name="save">儲存</string>
+    <string name="connect">連線</string>
+    <string name="disconnect">中斷連線</string>
+    <string name="forget">忘記網路</string>
+
+    <string name="wifi_nearby">附近網路</string>
+    <string name="wifi_rescan">重新掃描</string>
+    <string name="wifi_scanning">掃描中…</string>
+    <string name="wifi_none_found">找不到附近網路</string>
+    <string name="wifi_saved">已儲存</string>
+    <string name="wifi_connecting">連線中…</string>
+    <string name="wifi_enter_password">輸入 %1$s 的密碼</string>
+    <string name="wifi_open_network">開放網路</string>
+    <string name="wifi_secured">加密網路</string>
+    <string name="bt_no_paired">尚無已配對裝置</string>
+
     <string name="row_brightness">螢幕亮度</string>
     <string name="row_volume">媒體音量</string>
     <string name="row_rotate">畫面翻轉 180°</string>
     <string name="rotate_90">目前方向：橫向（90°）</string>
     <string name="rotate_270">目前方向：反向橫向（270°）</string>
+    <string name="timeout_1m">1 分鐘</string>
+    <string name="timeout_5m">5 分鐘</string>
+    <string name="timeout_30m">30 分鐘</string>
+    <string name="timeout_never">永不休眠</string>
+    <string name="row_24h">24 小時制</string>
+    <string name="clock_24h_sub">範例：14:30</string>
+    <string name="clock_12h_sub">範例：2:30</string>
+    <string name="link_date_time">日期與時區設定</string>
 
-    <string name="link_hotspot">熱點詳細設定</string>
-    <string name="link_wifi">選擇 Wi-Fi 網路</string>
-    <string name="link_bluetooth">管理藍牙裝置</string>
-    <string name="link_android_settings">進階 Android 設定</string>
+    <string name="link_hotspot">更多熱點設定</string>
+    <string name="link_wifi">更多 Wi-Fi 設定</string>
+    <string name="link_bluetooth">配對與管理裝置</string>
+    <string name="link_android_settings">進階設定</string>
 
     <string name="bright_night">夜間 15%</string>
     <string name="bright_normal">標準 55%</string>
@@ -68,6 +105,7 @@
     <string name="mute">靜音</string>
     <string name="unmute">取消靜音</string>
     <string name="muted">已靜音</string>
+    <string name="test_sound">播放測試音</string>
 
     <string name="info_model">裝置型號</string>
     <string name="info_battery">電量</string>

@@ -41,30 +41,67 @@
 
     <string name="settings_title">Settings</string>
     <string name="back_home">Back to home</string>
-    <string name="tab_network">Network &amp; hotspot</string>
+    <string name="tab_network">Hotspot &amp; Wi-Fi</string>
     <string name="tab_bluetooth">Bluetooth</string>
     <string name="tab_display">Display</string>
-    <string name="tab_sound">Sound &amp; volume</string>
-    <string name="tab_system">Screen &amp; system</string>
+    <string name="tab_sound">Sound</string>
+    <string name="tab_system">System &amp; time</string>
 
     <string name="group_hotspot">Wi-Fi hotspot</string>
     <string name="group_wifi">Wi-Fi</string>
+    <string name="group_bt_paired">Paired devices</string>
     <string name="group_brightness">Brightness</string>
+    <string name="group_timeout">Screen sleep</string>
     <string name="group_volume">Volume</string>
-    <string name="group_screen">Screen</string>
+    <string name="group_screen">Screen orientation</string>
+    <string name="group_time">Time &amp; date</string>
     <string name="group_about">System</string>
 
     <string name="row_hotspot">Wi-Fi hotspot</string>
+    <string name="row_ap_ssid">Hotspot name</string>
+    <string name="row_ap_password">Hotspot password</string>
+    <string name="ap_open">None (Open)</string>
+    <string name="edit_ap_ssid_title">Hotspot name</string>
+    <string name="edit_ap_pass_title">Hotspot password</string>
+    <string name="ap_pass_hint">At least 8 characters</string>
+    <string name="ap_pass_too_short">Password must be at least 8 characters</string>
+    <string name="ap_saved_restarting">Saved, restarting hotspot…</string>
+    <string name="saved">Saved</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="forget">Forget</string>
+
+    <string name="wifi_nearby">Nearby networks</string>
+    <string name="wifi_rescan">Scan</string>
+    <string name="wifi_scanning">Scanning…</string>
+    <string name="wifi_none_found">No nearby networks</string>
+    <string name="wifi_saved">Saved</string>
+    <string name="wifi_connecting">Connecting…</string>
+    <string name="wifi_enter_password">Password for %1$s</string>
+    <string name="wifi_open_network">Open</string>
+    <string name="wifi_secured">Secured</string>
+    <string name="bt_no_paired">No paired devices</string>
+
     <string name="row_brightness">Screen brightness</string>
     <string name="row_volume">Media volume</string>
     <string name="row_rotate">Flip screen 180°</string>
     <string name="rotate_90">Current: landscape (90°)</string>
     <string name="rotate_270">Current: flipped landscape (270°)</string>
+    <string name="timeout_1m">1 min</string>
+    <string name="timeout_5m">5 min</string>
+    <string name="timeout_30m">30 min</string>
+    <string name="timeout_never">Never</string>
+    <string name="row_24h">24-hour clock</string>
+    <string name="clock_24h_sub">Example: 14:30</string>
+    <string name="clock_12h_sub">Example: 2:30</string>
+    <string name="link_date_time">Date &amp; time zone</string>
 
-    <string name="link_hotspot">Hotspot settings</string>
-    <string name="link_wifi">Choose Wi-Fi network</string>
-    <string name="link_bluetooth">Manage Bluetooth devices</string>
-    <string name="link_android_settings">Advanced Android settings</string>
+    <string name="link_hotspot">More hotspot options</string>
+    <string name="link_wifi">More Wi-Fi options</string>
+    <string name="link_bluetooth">Pair or manage devices</string>
+    <string name="link_android_settings">Advanced settings</string>
 
     <string name="bright_night">Night 15%</string>
     <string name="bright_normal">Normal 55%</string>
@@ -72,6 +109,7 @@
     <string name="mute">Mute</string>
     <string name="unmute">Unmute</string>
     <string name="muted">Muted</string>
+    <string name="test_sound">Test sound</string>
 
     <string name="info_model">Model</string>
     <string name="info_battery">Battery</string>
