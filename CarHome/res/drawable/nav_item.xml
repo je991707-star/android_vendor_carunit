@@ -1,0 +1,20 @@
+<!-- Settings category: #1F2735 capsule when selected, ripple only otherwise. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26FFFFFF">
+    <item android:id="@android:id/mask">
+        <shape>
+            <corners android:radius="18dp" />
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape>
+                    <corners android:radius="18dp" />
+                    <solid android:color="@color/surface2" />
+                </shape>
+            </item>
+            <item android:drawable="@android:color/transparent" />
+        </selector>
+    </item>
+</ripple>

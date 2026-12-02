@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="org.gtelwifi.carhome">
+        <permission name="android.permission.TETHER_PRIVILEGED" />
+        <permission name="android.permission.OVERRIDE_WIFI_CONFIG" />
+    </privapp-permissions>
+</permissions>

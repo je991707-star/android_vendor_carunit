@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Capsule slider: a 44dp SeekBar with no thumb, the icon drawn over the fill. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="44dp">
+
+    <SeekBar
+        android:id="@+id/slider_seek"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:minHeight="44dp"
+        android:maxHeight="44dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:background="@null"
+        android:progressDrawable="@drawable/slider_track"
+        android:splitTrack="false"
+        android:thumb="@null" />
+
+    <ImageView
+        android:id="@+id/slider_icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="14dp"
+        android:importantForAccessibility="no"
+        android:tint="@color/text" />
+</FrameLayout>

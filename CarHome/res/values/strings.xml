@@ -2,15 +2,19 @@
 <resources>
     <string name="app_name">Car Home</string>
     <string name="not_available">Not installed</string>
+    <string name="installed">Installed</string>
     <string name="rotate_failed">Cannot rotate the screen</string>
+    <string name="hotspot_failed">Cannot switch the hotspot</string>
 
     <string name="title_carplay" translatable="false">CarPlay</string>
     <string name="title_hotspot">Hotspot</string>
     <string name="title_bluetooth">Bluetooth</string>
     <string name="title_music">Music</string>
-    <string name="sub_carplay">Wireless CarPlay</string>
+    <string name="sub_carplay">Tap to start wireless CarPlay</string>
     <string name="sub_diplay_missing">DiPlay not installed</string>
     <string name="sub_music">Open music app</string>
+    <string name="sub_hotspot">Wi-Fi hotspot</string>
+    <string name="sub_bluetooth">Phone and audio</string>
 
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
@@ -18,12 +22,9 @@
     <string name="state_turning_off">Turning off…</string>
     <string name="state_connected">Connected</string>
     <string name="state_not_connected">Not connected</string>
-
-    <string name="status_wifi">Wi-Fi: %1$s</string>
-    <string name="status_hotspot">Hotspot: %1$s</string>
-    <string name="status_bluetooth">Bluetooth: %1$s</string>
-    <string name="status_battery">Battery: %1$d%%</string>
-    <string name="status_battery_charging">Battery: %1$d%% · Charging</string>
+    <string name="state_with_name">%1$s · %2$s</string>
+    <string name="percent">%1$d%%</string>
+    <string name="percent_charging">%1$d%% · Charging</string>
 
     <string name="dock_wifi" translatable="false">Wi-Fi</string>
     <string name="dock_settings">Settings</string>
@@ -35,4 +36,44 @@
     <string name="media_prev">Previous</string>
     <string name="media_play_pause">Play / pause</string>
     <string name="media_next">Next</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="back_home">Back to home</string>
+    <string name="tab_network">Network &amp; hotspot</string>
+    <string name="tab_bluetooth">Bluetooth</string>
+    <string name="tab_display">Display</string>
+    <string name="tab_sound">Sound &amp; volume</string>
+    <string name="tab_system">Screen &amp; system</string>
+
+    <string name="group_hotspot">Wi-Fi hotspot</string>
+    <string name="group_wifi">Wi-Fi</string>
+    <string name="group_brightness">Brightness</string>
+    <string name="group_volume">Volume</string>
+    <string name="group_screen">Screen</string>
+    <string name="group_about">System</string>
+
+    <string name="row_hotspot">Wi-Fi hotspot</string>
+    <string name="row_brightness">Screen brightness</string>
+    <string name="row_volume">Media volume</string>
+    <string name="row_rotate">Flip screen 180°</string>
+    <string name="rotate_90">Current: landscape (90°)</string>
+    <string name="rotate_270">Current: flipped landscape (270°)</string>
+
+    <string name="link_hotspot">Hotspot settings</string>
+    <string name="link_wifi">Choose Wi-Fi network</string>
+    <string name="link_bluetooth">Manage Bluetooth devices</string>
+    <string name="link_android_settings">Advanced Android settings</string>
+
+    <string name="bright_night">Night 15%</string>
+    <string name="bright_normal">Normal 55%</string>
+    <string name="bright_day">Day 100%</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="muted">Muted</string>
+
+    <string name="info_model">Model</string>
+    <string name="info_battery">Battery</string>
+    <string name="info_memory">Available memory</string>
+    <string name="info_diplay">DiPlay</string>
+    <string name="memory_value">%1$s / %2$s</string>
 </resources>

@@ -1,0 +1,17 @@
+<!-- HyperOS-style capsule: the accent fill keeps rounded ends at every level. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <corners android:radius="999dp" />
+            <solid android:color="@color/surface2" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical">
+            <shape>
+                <corners android:radius="999dp" />
+                <solid android:color="@color/accent" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

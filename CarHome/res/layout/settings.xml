@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg"
+    android:orientation="horizontal"
+    android:padding="16dp">
+
+    <!-- Category pane -->
+    <LinearLayout
+        android:layout_width="256dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/card"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/ripple_capsule"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:onClick="back"
+            android:orientation="horizontal">
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/btn_circle"
+                android:contentDescription="@string/back_home"
+                android:padding="16dp"
+                android:src="@drawable/ic_back"
+                android:tint="@color/text" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:text="@string/settings_title"
+                android:textColor="@color/text"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/nav_network" style="@style/NavItem"
+            android:drawableStart="@drawable/ic_wifi" android:text="@string/tab_network" />
+        <TextView android:id="@+id/nav_bluetooth" style="@style/NavItem"
+            android:drawableStart="@drawable/ic_bluetooth" android:text="@string/tab_bluetooth" />
+        <TextView android:id="@+id/nav_display" style="@style/NavItem"
+            android:drawableStart="@drawable/ic_brightness" android:text="@string/tab_display" />
+        <TextView android:id="@+id/nav_sound" style="@style/NavItem"
+            android:drawableStart="@drawable/ic_volume" android:text="@string/tab_sound" />
+        <TextView android:id="@+id/nav_system" style="@style/NavItem"
+            android:drawableStart="@drawable/ic_settings" android:text="@string/tab_system" />
+    </LinearLayout>
+
+    <!-- Content pane: one page visible at a time. -->
+    <ScrollView
+        android:id="@+id/settings_scroll"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- Network & hotspot -->
+            <LinearLayout android:id="@+id/page_network"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
+                    android:text="@string/group_hotspot" />
+                <LinearLayout style="@style/Group">
+                    <LinearLayout style="@style/SwitchRow" android:onClick="toggleHotspot">
+                        <LinearLayout style="@style/RowText">
+                            <TextView style="@style/RowTitle" android:text="@string/row_hotspot" />
+                            <TextView android:id="@+id/hotspot_sub" style="@style/RowSub" />
+                        </LinearLayout>
+                        <Switch android:id="@+id/sw_hotspot" style="@style/CarSwitch" />
+                    </LinearLayout>
+                    <TextView style="@style/LinkButton" android:onClick="openHotspotSettings"
+                        android:drawableStart="@drawable/ic_hotspot"
+                        android:text="@string/link_hotspot" />
+                </LinearLayout>
+
+                <TextView style="@style/GroupLabel" android:text="@string/group_wifi" />
+                <LinearLayout style="@style/Group">
+                    <LinearLayout style="@style/SwitchRow" android:onClick="toggleWifi">
+                        <LinearLayout style="@style/RowText">
+                            <TextView style="@style/RowTitle" android:text="@string/dock_wifi" />
+                            <TextView android:id="@+id/wifi_sub" style="@style/RowSub" />
+                        </LinearLayout>
+                        <Switch android:id="@+id/sw_wifi" style="@style/CarSwitch" />
+                    </LinearLayout>
+                    <TextView style="@style/LinkButton" android:onClick="openWifiSettings"
+                        android:drawableStart="@drawable/ic_wifi"
+                        android:text="@string/link_wifi" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Bluetooth -->
+            <LinearLayout android:id="@+id/page_bluetooth"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
+                    android:text="@string/tab_bluetooth" />
+                <LinearLayout style="@style/Group">
+                    <LinearLayout style="@style/SwitchRow" android:onClick="toggleBluetooth">
+                        <LinearLayout style="@style/RowText">
+                            <TextView style="@style/RowTitle" android:text="@string/title_bluetooth" />
+                            <TextView android:id="@+id/bluetooth_sub" style="@style/RowSub" />
+                        </LinearLayout>
+                        <Switch android:id="@+id/sw_bluetooth" style="@style/CarSwitch" />
+                    </LinearLayout>
+                    <TextView style="@style/LinkButton" android:onClick="openBluetoothSettings"
+                        android:drawableStart="@drawable/ic_bluetooth"
+                        android:text="@string/link_bluetooth" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Display & brightness -->
+            <LinearLayout android:id="@+id/page_display"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
+                    android:text="@string/group_brightness" />
+                <LinearLayout style="@style/Group" android:padding="24dp">
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="horizontal">
+                        <TextView style="@style/RowTitle" android:layout_width="0dp"
+                            android:layout_weight="1" android:text="@string/row_brightness" />
+                        <TextView android:id="@+id/brightness_value" style="@style/RowTitle"
+                            android:fontFeatureSettings="tnum" android:textColor="@color/accent" />
+                    </LinearLayout>
+                    <include android:id="@+id/settings_brightness" layout="@layout/slider"
+                        android:layout_width="match_parent" android:layout_height="44dp"
+                        android:layout_marginTop="18dp" />
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/QuickPill" android:onClick="brightnessNight"
+                            android:text="@string/bright_night" />
+                        <TextView style="@style/QuickPill" android:layout_marginStart="12dp"
+                            android:onClick="brightnessNormal" android:text="@string/bright_normal" />
+                        <TextView style="@style/QuickPill" android:layout_marginStart="12dp"
+                            android:onClick="brightnessDay" android:text="@string/bright_day" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Sound & volume -->
+            <LinearLayout android:id="@+id/page_sound"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
+                    android:text="@string/group_volume" />
+                <LinearLayout style="@style/Group" android:padding="24dp">
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="horizontal">
+                        <TextView style="@style/RowTitle" android:layout_width="0dp"
+                            android:layout_weight="1" android:text="@string/row_volume" />
+                        <TextView android:id="@+id/volume_value" style="@style/RowTitle"
+                            android:fontFeatureSettings="tnum" android:textColor="@color/accent" />
+                    </LinearLayout>
+                    <include android:id="@+id/settings_volume" layout="@layout/slider"
+                        android:layout_width="match_parent" android:layout_height="44dp"
+                        android:layout_marginTop="18dp" />
+                    <TextView android:id="@+id/btn_mute" style="@style/PillButton"
+                        android:layout_width="match_parent" android:layout_marginTop="18dp"
+                        android:onClick="toggleMute" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Screen & system -->
+            <LinearLayout android:id="@+id/page_system"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/GroupLabel" android:layout_marginTop="4dp"
+                    android:text="@string/group_screen" />
+                <LinearLayout style="@style/Group">
+                    <LinearLayout style="@style/SwitchRow" android:onClick="toggleRotate">
+                        <LinearLayout style="@style/RowText">
+                            <TextView style="@style/RowTitle" android:text="@string/row_rotate" />
+                            <TextView android:id="@+id/rotate_sub" style="@style/RowSub" />
+                        </LinearLayout>
+                        <Switch android:id="@+id/sw_rotate" style="@style/CarSwitch" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView style="@style/GroupLabel" android:text="@string/group_about" />
+                <LinearLayout style="@style/Group">
+                    <LinearLayout style="@style/InfoRow">
+                        <TextView style="@style/InfoLabel" android:text="@string/info_model" />
+                        <TextView android:id="@+id/info_model" style="@style/InfoValue" />
+                    </LinearLayout>
+                    <View style="@style/RowDivider" />
+                    <LinearLayout style="@style/InfoRow">
+                        <TextView style="@style/InfoLabel" android:text="@string/info_battery" />
+                        <TextView android:id="@+id/info_battery" style="@style/InfoValue" />
+                    </LinearLayout>
+                    <View style="@style/RowDivider" />
+                    <LinearLayout style="@style/InfoRow">
+                        <TextView style="@style/InfoLabel" android:text="@string/info_memory" />
+                        <TextView android:id="@+id/info_memory" style="@style/InfoValue" />
+                    </LinearLayout>
+                    <View style="@style/RowDivider" />
+                    <LinearLayout style="@style/InfoRow">
+                        <TextView style="@style/InfoLabel" android:text="@string/info_diplay" />
+                        <TextView android:id="@+id/info_diplay" style="@style/InfoValue" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView style="@style/PillButton" android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:background="@drawable/btn_primary"
+                    android:drawableStart="@drawable/ic_settings"
+                    android:onClick="openAndroidSettings"
+                    android:text="@string/link_android_settings" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</LinearLayout>

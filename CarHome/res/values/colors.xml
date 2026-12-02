@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night-driving palette: dark canvas, matte surfaces, one accent; status colours only on
+         badges, dots and faint glows, never as a full card fill. -->
+    <color name="canvas">#FF0B0E14</color>
+    <color name="surface">#FF151A24</color>
+    <color name="surface2">#FF1F2735</color>
+    <color name="stroke">#1AFFFFFF</color>
+    <color name="divider">#14FFFFFF</color>
+    <color name="accent">#FF3B82F6</color>
+    <color name="green">#FF10B981</color>
+    <color name="indigo">#FF6366F1</color>
+    <color name="sky">#FF0EA5E9</color>
+    <color name="rose">#FFF43F5E</color>
+    <color name="text">#FFF8FAFC</color>
+    <color name="text2">#FF94A3B8</color>
+    <!-- 15% badge fills -->
+    <color name="green_soft">#2610B981</color>
+    <color name="indigo_soft">#266366F1</color>
+    <color name="sky_soft">#260EA5E9</color>
+    <color name="rose_soft">#26F43F5E</color>
+    <color name="accent_soft">#263B82F6</color>
+</resources>

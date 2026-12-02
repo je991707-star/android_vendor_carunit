@@ -1,33 +1,27 @@
 package org.gtelwifi.carhome;
 
 import android.app.Activity;
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothProfile;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
-import android.os.BatteryManager;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.GridView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -35,35 +29,18 @@ import java.util.Collections;
 import java.util.List;
 
 public class HomeActivity extends Activity {
-    private static final String DIPLAY = "com.shihab.diplay";
-
-    // WifiManager hides the soft AP broadcast and states from the public SDK.
-    private static final String WIFI_AP_STATE_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED";
-    private static final String EXTRA_WIFI_AP_STATE = "wifi_state";
-    private static final int WIFI_AP_STATE_DISABLING = 10;
-    private static final int WIFI_AP_STATE_DISABLED = 11;
-    private static final int WIFI_AP_STATE_ENABLING = 12;
-    private static final int WIFI_AP_STATE_ENABLED = 13;
-
-    private static final int IMMERSIVE = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-            | View.SYSTEM_UI_FLAG_FULLSCREEN
-            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
-
     private View mDrawer;
     private ArrayAdapter<ResolveInfo> mAdapter;
-    private TextView mSubCarPlay, mSubHotspot, mSubBluetooth;
-    private TextView mBattery, mWifi, mHotspot, mBluetooth;
+    private TextView mSubCarPlay, mSubHotspot, mPillHotspot, mPillBluetooth;
+    private TextView mChipBattery, mChipWifi, mChipHotspot, mChipBluetooth;
+    private SeekBar mBrightness, mVolume;
     private Intent mBatteryIntent;
-    private int mApState = WIFI_AP_STATE_DISABLED;
 
     private final BroadcastReceiver mStatusReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
                 mBatteryIntent = intent;
-            } else if (WIFI_AP_STATE_CHANGED.equals(intent.getAction())) {
-                mApState = intent.getIntExtra(EXTRA_WIFI_AP_STATE, WIFI_AP_STATE_DISABLED);
             }
             updateStatus();
         }
@@ -77,11 +54,14 @@ public class HomeActivity extends Activity {
         mDrawer = findViewById(R.id.drawer);
         mSubCarPlay = findViewById(R.id.sub_carplay);
         mSubHotspot = findViewById(R.id.sub_hotspot);
-        mSubBluetooth = findViewById(R.id.sub_bluetooth);
-        mBattery = findViewById(R.id.status_battery);
-        mWifi = findViewById(R.id.status_wifi);
-        mHotspot = findViewById(R.id.status_hotspot);
-        mBluetooth = findViewById(R.id.status_bluetooth);
+        mPillHotspot = findViewById(R.id.pill_hotspot);
+        mPillBluetooth = findViewById(R.id.pill_bluetooth);
+        mChipBattery = findViewById(R.id.chip_battery);
+        mChipWifi = findViewById(R.id.chip_wifi);
+        mChipHotspot = findViewById(R.id.chip_hotspot);
+        mChipBluetooth = findViewById(R.id.chip_bluetooth);
+        mBrightness = Car.bindBrightness(this, findViewById(R.id.home_brightness), null);
+        mVolume = Car.bindVolume(this, findViewById(R.id.home_volume), null);
 
         final PackageManager pm = getPackageManager();
         final int iconPx = dp(56);
@@ -92,13 +72,13 @@ public class HomeActivity extends Activity {
                 if (tv == null) {
                     tv = new TextView(HomeActivity.this);
                     tv.setGravity(Gravity.CENTER_HORIZONTAL);
-                    tv.setTextColor(0xFFFFFFFF);
+                    tv.setTextColor(getColor(R.color.text));
                     tv.setTextSize(15);
                     tv.setMaxLines(2);
                     tv.setEllipsize(TextUtils.TruncateAt.END);
-                    tv.setCompoundDrawablePadding(dp(8));
-                    tv.setPadding(dp(8), dp(12), dp(8), dp(12));
-                    tv.setBackgroundResource(R.drawable.ripple_item);
+                    tv.setCompoundDrawablePadding(dp(10));
+                    tv.setPadding(dp(8), dp(14), dp(8), dp(14));
+                    tv.setBackgroundResource(R.drawable.ripple_capsule);
                 }
                 ResolveInfo ri = getItem(position);
                 Drawable icon = ri.loadIcon(pm);
@@ -130,7 +110,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE);
+        Car.immersive(this);
 
         // shortcut: reloads the app list on every resume instead of listening for package changes; fine for ~30 apps.
         PackageManager pm = getPackageManager();
@@ -139,16 +119,10 @@ public class HomeActivity extends Activity {
         Collections.sort(apps, new ResolveInfo.DisplayNameComparator(pm));
         mAdapter.clear();
         mAdapter.addAll(apps);
-        mSubCarPlay.setText(pm.getLaunchIntentForPackage(DIPLAY) != null
+        mSubCarPlay.setText(pm.getLaunchIntentForPackage(Car.DIPLAY) != null
                 ? R.string.sub_carplay : R.string.sub_diplay_missing);
 
-        IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-        filter.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
-        filter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
-        filter.addAction(WIFI_AP_STATE_CHANGED);
-        filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
-        filter.addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED);
-        registerReceiver(mStatusReceiver, filter); // sticky battery / AP intents arrive right away
+        registerReceiver(mStatusReceiver, Car.statusFilter());
         updateStatus();
     }
 
@@ -161,9 +135,7 @@ public class HomeActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE);
-        }
+        if (hasFocus) Car.immersive(this);
     }
 
     @Override
@@ -183,60 +155,43 @@ public class HomeActivity extends Activity {
                 getResources().getDisplayMetrics());
     }
 
+    /** Lit accent when on, muted grey when off — for chip icons and pill dots. */
+    private void tint(TextView tv, boolean on, int colorRes) {
+        tv.setCompoundDrawableTintList(
+                ColorStateList.valueOf(on ? getColor(colorRes) : Car.COLOR_OFF));
+    }
+
     private void updateStatus() {
-        if (mBatteryIntent != null) {
-            int level = mBatteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
-            int scale = mBatteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-            int percent = scale > 0 ? level * 100 / scale : level;
-            boolean charging = mBatteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
-            mBattery.setText(getString(charging
-                    ? R.string.status_battery_charging : R.string.status_battery, percent));
-            mBattery.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    charging ? R.drawable.ic_battery_charging : R.drawable.ic_battery, 0, 0, 0);
+        int percent = Car.batteryPercent(mBatteryIntent);
+        if (percent >= 0) {
+            boolean charging = Car.charging(mBatteryIntent);
+            mChipBattery.setText(getString(R.string.percent, percent));
+            mChipBattery.setCompoundDrawablesRelativeWithIntrinsicBounds(0,
+                    charging ? R.drawable.ic_battery_charging : R.drawable.ic_battery, 0, 0);
+            tint(mChipBattery, true, charging ? R.color.green : R.color.text);
         }
 
-        WifiManager wm = getSystemService(WifiManager.class);
-        String wifi;
-        switch (wm.getWifiState()) {
-            case WifiManager.WIFI_STATE_ENABLED:
-                WifiInfo info = wm.getConnectionInfo();
-                wifi = getString(info != null && info.getNetworkId() != -1
-                        ? R.string.state_connected : R.string.state_not_connected);
-                break;
-            case WifiManager.WIFI_STATE_ENABLING:
-                wifi = getString(R.string.state_turning_on);
-                break;
-            default:
-                wifi = getString(R.string.state_off);
-        }
-        mWifi.setText(getString(R.string.status_wifi, wifi));
+        mChipWifi.setText(Car.wifiText(this));
+        tint(mChipWifi, Car.wifiOn(this), R.color.accent);
 
-        String ap = getString(mApState == WIFI_AP_STATE_ENABLED ? R.string.state_on
-                : mApState == WIFI_AP_STATE_ENABLING ? R.string.state_turning_on
-                : mApState == WIFI_AP_STATE_DISABLING ? R.string.state_turning_off
-                : R.string.state_off);
-        mHotspot.setText(getString(R.string.status_hotspot, ap));
-        mSubHotspot.setText(ap);
+        boolean apOn = Car.apOn(this);
+        String ap = Car.apText(this);
+        String ssid = apOn ? Car.apSsid(this) : null;
+        mChipHotspot.setText(ap);
+        tint(mChipHotspot, apOn, R.color.indigo);
+        mPillHotspot.setText(ap);
+        tint(mPillHotspot, apOn, R.color.green);
+        mSubHotspot.setText(ssid != null ? ssid : getString(R.string.sub_hotspot));
 
-        String bt;
-        BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
-        int btState = ba == null ? BluetoothAdapter.STATE_OFF : ba.getState();
-        if (btState == BluetoothAdapter.STATE_ON) {
-            boolean connected =
-                    ba.getProfileConnectionState(BluetoothProfile.A2DP)
-                            == BluetoothProfile.STATE_CONNECTED
-                    || ba.getProfileConnectionState(BluetoothProfile.HEADSET)
-                            == BluetoothProfile.STATE_CONNECTED;
-            bt = getString(connected ? R.string.state_connected : R.string.state_on);
-        } else if (btState == BluetoothAdapter.STATE_TURNING_ON) {
-            bt = getString(R.string.state_turning_on);
-        } else if (btState == BluetoothAdapter.STATE_TURNING_OFF) {
-            bt = getString(R.string.state_turning_off);
-        } else {
-            bt = getString(R.string.state_off);
-        }
-        mBluetooth.setText(getString(R.string.status_bluetooth, bt));
-        mSubBluetooth.setText(bt);
+        boolean btOn = Car.btOn(this);
+        String bt = Car.btText(this);
+        mChipBluetooth.setText(bt);
+        tint(mChipBluetooth, btOn, R.color.sky);
+        mPillBluetooth.setText(bt);
+        tint(mPillBluetooth, btOn, R.color.green);
+
+        mBrightness.setProgress(Car.brightness(this));
+        mVolume.setProgress(Car.volume(this));
     }
 
     private void start(Intent intent) {
@@ -253,6 +208,13 @@ public class HomeActivity extends Activity {
         }
     }
 
+    /** Car settings stays in the home task, so Home brings us straight back. */
+    private void openCarSettings(int tab) {
+        mDrawer.setVisibility(View.GONE);
+        startActivity(new Intent(this, CarSettingsActivity.class)
+                .putExtra(CarSettingsActivity.EXTRA_TAB, tab));
+    }
+
     private void mediaKey(int code) {
         AudioManager am = getSystemService(AudioManager.class);
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
@@ -262,23 +224,27 @@ public class HomeActivity extends Activity {
     // android:onClick handlers from home.xml
 
     public void openCarPlay(View v) {
-        start(getPackageManager().getLaunchIntentForPackage(DIPLAY));
+        start(getPackageManager().getLaunchIntentForPackage(Car.DIPLAY));
     }
 
-    public void openHotspot(View v) {
-        start(new Intent("com.android.settings.WIFI_TETHER_SETTINGS"));
+    public void openNetwork(View v) {
+        openCarSettings(CarSettingsActivity.TAB_NETWORK);
     }
 
     public void openBluetooth(View v) {
-        start(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
-    }
-
-    public void openWifi(View v) {
-        start(new Intent(Settings.ACTION_WIFI_SETTINGS));
+        openCarSettings(CarSettingsActivity.TAB_BLUETOOTH);
     }
 
     public void openSettings(View v) {
-        start(new Intent(Settings.ACTION_SETTINGS));
+        openCarSettings(CarSettingsActivity.TAB_NETWORK);
+    }
+
+    public void toggleHotspot(View v) {
+        Car.setHotspot(this, !Car.apOn(this));
+    }
+
+    public void toggleBluetooth(View v) {
+        Car.setBluetooth(!Car.btOn(this));
     }
 
     public void openMusic(View v) {
@@ -293,17 +259,8 @@ public class HomeActivity extends Activity {
         mDrawer.setVisibility(View.GONE);
     }
 
-    /** Flips the whole display between the two landscape sides; the patched PhoneWindowManager
-     *  follows USER_ROTATION, and Settings keeps it across reboots. */
     public void rotate180(View v) {
-        int current = Settings.System.getInt(getContentResolver(),
-                Settings.System.USER_ROTATION, Surface.ROTATION_90);
-        int next = current == Surface.ROTATION_270 ? Surface.ROTATION_90 : Surface.ROTATION_270;
-        try {
-            Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION, next);
-        } catch (SecurityException e) {
-            Toast.makeText(this, R.string.rotate_failed, Toast.LENGTH_SHORT).show();
-        }
+        Car.flip(this);
     }
 
     public void mediaPrev(View v) {
