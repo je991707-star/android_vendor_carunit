@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Status bar: larger clock and icons for the 32dp landscape bar. -->
+    <dimen name="status_bar_clock_size">16sp</dimen>
+    <dimen name="status_bar_icon_size">28dp</dimen>
+    <dimen name="status_bar_icon_drawing_size">19dp</dimen>
+    <dimen name="status_bar_battery_icon_height">16dp</dimen>
+    <dimen name="status_bar_battery_icon_width">10.5dp</dimen>
+
+    <!-- Quick settings: bigger rounded-square tiles; padding keeps the icon centred. -->
+    <dimen name="qs_quick_tile_size">56dp</dimen>
+    <dimen name="qs_quick_tile_padding">14dp</dimen>
+    <dimen name="qs_tile_icon_size">28dp</dimen>
+    <dimen name="qs_tile_text_size">14sp</dimen>
+    <dimen name="qs_tile_height">124dp</dimen>
+
+    <!-- Volume dialog: wider, taller, flat (no elevation shadow), 24dp corners. -->
+    <dimen name="corner_size">24dp</dimen>
+    <dimen name="volume_dialog_panel_width">80dp</dimen>
+    <dimen name="volume_dialog_ringer_size">80dp</dimen>
+    <dimen name="volume_dialog_slider_height">172dp</dimen>
+    <dimen name="volume_dialog_tap_target_size">56dp</dimen>
+    <dimen name="volume_dialog_elevation">0dp</dimen>
+</resources>

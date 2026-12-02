@@ -1,0 +1,6 @@
+<!-- Tile background: an 18dp rounded square instead of the stock circle (tinted per state). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:width="56dp" android:height="56dp" />
+    <corners android:radius="18dp" />
+    <solid android:color="#FFFFFFFF" />
+</shape>

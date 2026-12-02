@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Car unit is always landscape: a taller status bar is easier to read at arm's length.
+         CarHome hides it with immersive mode. -->
+    <dimen name="status_bar_height_landscape">32dp</dimen>
+</resources>

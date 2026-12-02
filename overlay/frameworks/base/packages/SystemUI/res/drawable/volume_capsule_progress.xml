@@ -1,0 +1,29 @@
+<!-- Volume capsule. VolumeDialogImpl tints progress and background with colorAccent (SRC_IN),
+     so colours come from the tint: the groove is white at 14% alpha (≈ #2C2C2E on the panel),
+     the fill opaque (= soft silver). The fixed 44dp cap keeps a round end at zero. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <solid android:color="#24FFFFFF" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <layer-list>
+            <item android:width="44dp" android:gravity="left|fill_vertical">
+                <shape>
+                    <solid android:color="#FFFFFFFF" />
+                    <corners android:radius="22dp" />
+                </shape>
+            </item>
+            <item>
+                <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical">
+                    <shape>
+                        <solid android:color="#FFFFFFFF" />
+                        <corners android:radius="22dp" />
+                    </shape>
+                </scale>
+            </item>
+        </layer-list>
+    </item>
+</layer-list>

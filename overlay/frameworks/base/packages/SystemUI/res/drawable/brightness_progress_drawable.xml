@@ -1,0 +1,29 @@
+<!-- Capsule brightness bar like CarHome: #2C2C2E groove, soft-silver fill with a fixed
+     40dp cap so the fill never shrinks to a sliver. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <size android:height="40dp" />
+            <solid android:color="#FF2C2C2E" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <layer-list>
+            <item android:width="40dp" android:gravity="left|fill_vertical">
+                <shape>
+                    <solid android:color="#FFC4C8D0" />
+                    <corners android:radius="20dp" />
+                </shape>
+            </item>
+            <item>
+                <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical">
+                    <shape>
+                        <solid android:color="#FFC4C8D0" />
+                        <corners android:radius="20dp" />
+                    </shape>
+                </scale>
+            </item>
+        </layer-list>
+    </item>
+</layer-list>

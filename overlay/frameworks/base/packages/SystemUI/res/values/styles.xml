@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base of qs_theme (quick settings panel and volume dialog), left for overlays to
+         replace. Stock is the light QuickSettings theme; the car unit uses the same neutral
+         dark palette as CarHome: soft-silver "on" (QSTileBaseView circle = colorAccent, its
+         icon = colorPrimary), charcoal "off" (textColorTertiary at disabledAlpha ≈ #26282C),
+         and the panel colour from colorBackgroundFloating. -->
+    <style name="qs_base" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:colorPrimary">#FF121316</item>
+        <item name="android:colorAccent">#FFC4C8D0</item>
+        <item name="android:colorControlActivated">#FFC4C8D0</item>
+        <item name="android:colorControlNormal">#FFE2E5EA</item>
+        <item name="android:colorForeground">#FFE2E5EA</item>
+        <item name="android:textColorPrimary">#FFE2E5EA</item>
+        <item name="android:textColorSecondary">#FF989CA6</item>
+        <item name="android:textColorTertiary">#FF54575E</item>
+        <item name="android:colorBackgroundFloating">#F2141518</item>
+        <item name="android:panelColorBackground">#00000000</item>
+        <item name="android:dialogCornerRadius">24dp</item>
+        <item name="android:alertDialogTheme">@android:style/Theme.DeviceDefault.Dialog.Alert</item>
+    </style>
+</resources>

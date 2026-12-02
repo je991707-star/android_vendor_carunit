@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Car unit tiles only; no airplane, mobile data, flashlight, rotation or battery saver. -->
+    <string name="quick_settings_tiles_default" translatable="false">
+        wifi,hotspot,bt,dnd,night
+    </string>
+</resources>
