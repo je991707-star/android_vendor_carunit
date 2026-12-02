@@ -7,7 +7,7 @@
     android:background="@drawable/car_card_row"
     android:clipToPadding="false"
     android:gravity="center_vertical"
-    android:minHeight="76dp"
+    android:minHeight="68dp"
     android:paddingTop="5dp"
     android:paddingBottom="5dp">
 

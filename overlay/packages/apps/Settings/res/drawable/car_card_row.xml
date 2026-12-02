@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:insetTop="5dp"
-    android:insetBottom="5dp">
-    <ripple android:color="#24FFFFFF">
-        <item>
-            <shape>
-                <corners android:radius="20dp" />
-                <solid android:color="#FF1C1C1E" />
-            </shape>
-        </item>
-    </ripple>
-</inset>
+<!-- Row background inside a grouped card: press ripple only. The card itself (#1C1C1E, 22dp
+     corners, dividers) is drawn behind consecutive rows by CarCardDecoration
+     (config_carunit_grouped_cards). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#1FFFFFFF">
+    <item android:id="@android:id/mask">
+        <color android:color="#FFFFFFFF" />
+    </item>
+</ripple>

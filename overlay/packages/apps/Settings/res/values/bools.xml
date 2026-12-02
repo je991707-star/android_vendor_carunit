@@ -2,4 +2,6 @@
 <resources>
     <!-- Two-pane top level, sub pages kept in the right pane, no suggestion cards. -->
     <bool name="config_carunit_two_pane">true</bool>
+    <!-- Rows between category headers drawn as one rounded card with dividers. -->
+    <bool name="config_carunit_grouped_cards">true</bool>
 </resources>

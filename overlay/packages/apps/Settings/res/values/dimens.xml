@@ -16,6 +16,10 @@
     <dimen name="dashboard_tile_minimum_height">58dp</dimen>
     <dimen name="dashboard_tile_image_size">32dp</dimen>
     <dimen name="dashboard_tile_image_margin">14dp</dimen>
+    <!-- Category icons are a plate + glyph layer-list sized by these: keep the glyph centred
+         on the 32dp plate (6 + 20 + 6). -->
+    <dimen name="dashboard_tile_foreground_image_size">20dp</dimen>
+    <dimen name="dashboard_tile_foreground_image_inset">6dp</dimen>
     <dimen name="dashboard_padding_top">8dp</dimen>
     <dimen name="dashboard_padding_bottom">24dp</dimen>
     <dimen name="search_bar_height">56dp</dimen>
