@@ -1,4 +1,5 @@
-<!-- HyperOS-style capsule: the accent fill keeps rounded ends at every level. -->
+<!-- White fill on a #2C2C2E groove. The fixed 52dp white cap under the dark icon keeps
+     it readable at 0% and gives the fill a minimum width. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape>
@@ -7,11 +8,21 @@
         </shape>
     </item>
     <item android:id="@android:id/progress">
-        <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical">
-            <shape>
-                <corners android:radius="999dp" />
-                <solid android:color="@color/accent" />
-            </shape>
-        </scale>
+        <layer-list>
+            <item android:width="52dp" android:gravity="left|fill_vertical">
+                <shape>
+                    <corners android:radius="999dp" />
+                    <solid android:color="@color/active" />
+                </shape>
+            </item>
+            <item>
+                <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical">
+                    <shape>
+                        <corners android:radius="999dp" />
+                        <solid android:color="@color/active" />
+                    </shape>
+                </scale>
+            </item>
+        </layer-list>
     </item>
 </layer-list>

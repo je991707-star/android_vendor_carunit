@@ -1,5 +1,4 @@
-<!-- Tinted per use with android:backgroundTint. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners android:radius="18dp" />
-    <solid android:color="#FFFFFFFF" />
+    <solid android:color="@color/surface2" />
 </shape>

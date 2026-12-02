@@ -1,0 +1,5 @@
+<!-- CarPlay stage: deep graphite, lighter at the top-left. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="24dp" />
+    <gradient android:angle="315" android:startColor="#FF232428" android:endColor="#FF161618" />
+</shape>

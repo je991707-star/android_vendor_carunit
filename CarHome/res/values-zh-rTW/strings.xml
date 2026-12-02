@@ -9,11 +9,13 @@
     <string name="title_hotspot">熱點</string>
     <string name="title_bluetooth">藍牙</string>
     <string name="title_music">音樂</string>
-    <string name="sub_carplay">點擊開啟無線 CarPlay</string>
+    <string name="sub_carplay">無線 CarPlay 就緒</string>
     <string name="sub_diplay_missing">尚未安裝 DiPlay</string>
     <string name="sub_music">開啟音樂 App</string>
-    <string name="sub_hotspot">Wi-Fi 熱點</string>
-    <string name="sub_bluetooth">手機與音訊</string>
+    <string name="open">開啟</string>
+    <string name="title_night">夜間低亮</string>
+    <string name="night_on">亮度 %1$d%%</string>
+    <string name="date_format">M月d日 EEEE</string>
 
     <string name="state_on">已開啟</string>
     <string name="state_off">已關閉</string>

@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
 import android.os.Bundle;
@@ -31,8 +30,9 @@ import java.util.List;
 public class HomeActivity extends Activity {
     private View mDrawer;
     private ArrayAdapter<ResolveInfo> mAdapter;
-    private TextView mSubCarPlay, mSubHotspot, mPillHotspot, mPillBluetooth;
-    private TextView mChipBattery, mChipWifi, mChipHotspot, mChipBluetooth;
+    private TextView mSubCarPlay, mBattery;
+    private View mTileHotspot, mTileBluetooth, mTileWifi, mTileNight;
+    private TextView mSubHotspot, mSubBluetooth, mSubWifi, mSubNight;
     private SeekBar mBrightness, mVolume;
     private Intent mBatteryIntent;
 
@@ -53,15 +53,24 @@ public class HomeActivity extends Activity {
 
         mDrawer = findViewById(R.id.drawer);
         mSubCarPlay = findViewById(R.id.sub_carplay);
-        mSubHotspot = findViewById(R.id.sub_hotspot);
-        mPillHotspot = findViewById(R.id.pill_hotspot);
-        mPillBluetooth = findViewById(R.id.pill_bluetooth);
-        mChipBattery = findViewById(R.id.chip_battery);
-        mChipWifi = findViewById(R.id.chip_wifi);
-        mChipHotspot = findViewById(R.id.chip_hotspot);
-        mChipBluetooth = findViewById(R.id.chip_bluetooth);
-        mBrightness = Car.bindBrightness(this, findViewById(R.id.home_brightness), null);
+        mBattery = findViewById(R.id.battery);
+        mTileHotspot = findViewById(R.id.tile_hotspot);
+        mTileBluetooth = findViewById(R.id.tile_bluetooth);
+        mTileWifi = findViewById(R.id.tile_wifi);
+        mTileNight = findViewById(R.id.tile_night);
+        mSubHotspot = findViewById(R.id.tile_hotspot_sub);
+        mSubBluetooth = findViewById(R.id.tile_bluetooth_sub);
+        mSubWifi = findViewById(R.id.tile_wifi_sub);
+        mSubNight = findViewById(R.id.tile_night_sub);
+        mBrightness = Car.bindBrightness(this, findViewById(R.id.home_brightness),
+                v -> updateNight());
         mVolume = Car.bindVolume(this, findViewById(R.id.home_volume), null);
+
+        // Tap toggles, long-press opens the matching car settings page.
+        longPress(mTileHotspot, CarSettingsActivity.TAB_NETWORK);
+        longPress(mTileWifi, CarSettingsActivity.TAB_NETWORK);
+        longPress(mTileBluetooth, CarSettingsActivity.TAB_BLUETOOTH);
+        longPress(mTileNight, CarSettingsActivity.TAB_DISPLAY);
 
         final PackageManager pm = getPackageManager();
         final int iconPx = dp(56);
@@ -155,43 +164,46 @@ public class HomeActivity extends Activity {
                 getResources().getDisplayMetrics());
     }
 
-    /** Lit accent when on, muted grey when off — for chip icons and pill dots. */
-    private void tint(TextView tv, boolean on, int colorRes) {
-        tv.setCompoundDrawableTintList(
-                ColorStateList.valueOf(on ? getColor(colorRes) : Car.COLOR_OFF));
+    private void longPress(View tile, int tab) {
+        tile.setOnLongClickListener(v -> {
+            openCarSettings(tab);
+            return true;
+        });
     }
 
+    /** Activated tiles draw white with dark text (tile.xml and the color/tile_* selectors). */
     private void updateStatus() {
         int percent = Car.batteryPercent(mBatteryIntent);
         if (percent >= 0) {
-            boolean charging = Car.charging(mBatteryIntent);
-            mChipBattery.setText(getString(R.string.percent, percent));
-            mChipBattery.setCompoundDrawablesRelativeWithIntrinsicBounds(0,
-                    charging ? R.drawable.ic_battery_charging : R.drawable.ic_battery, 0, 0);
-            tint(mChipBattery, true, charging ? R.color.green : R.color.text);
+            mBattery.setText(getString(R.string.percent, percent));
+            mBattery.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    Car.charging(mBatteryIntent)
+                            ? R.drawable.ic_battery_charging : R.drawable.ic_battery, 0, 0, 0);
         }
 
-        mChipWifi.setText(Car.wifiText(this));
-        tint(mChipWifi, Car.wifiOn(this), R.color.accent);
-
         boolean apOn = Car.apOn(this);
-        String ap = Car.apText(this);
-        String ssid = apOn ? Car.apSsid(this) : null;
-        mChipHotspot.setText(ap);
-        tint(mChipHotspot, apOn, R.color.indigo);
-        mPillHotspot.setText(ap);
-        tint(mPillHotspot, apOn, R.color.green);
-        mSubHotspot.setText(ssid != null ? ssid : getString(R.string.sub_hotspot));
+        String apSsid = apOn ? Car.apSsid(this) : null;
+        mTileHotspot.setActivated(apOn);
+        mSubHotspot.setText(apSsid != null ? apSsid : Car.apText(this));
 
-        boolean btOn = Car.btOn(this);
-        String bt = Car.btText(this);
-        mChipBluetooth.setText(bt);
-        tint(mChipBluetooth, btOn, R.color.sky);
-        mPillBluetooth.setText(bt);
-        tint(mPillBluetooth, btOn, R.color.green);
+        mTileBluetooth.setActivated(Car.btOn(this));
+        mSubBluetooth.setText(Car.btText(this));
+
+        String wifiSsid = Car.wifiSsid(this);
+        mTileWifi.setActivated(Car.wifiOn(this));
+        mSubWifi.setText(wifiSsid != null && !wifiSsid.isEmpty() ? wifiSsid : Car.wifiText(this));
 
         mBrightness.setProgress(Car.brightness(this));
         mVolume.setProgress(Car.volume(this));
+        updateNight();
+    }
+
+    private void updateNight() {
+        boolean night = Car.nightOn(this);
+        mTileNight.setActivated(night);
+        mSubNight.setText(night ? getString(R.string.night_on,
+                Car.percent(Car.brightness(this), Car.BRIGHTNESS_MAX))
+                : getString(R.string.state_off));
     }
 
     private void start(Intent intent) {
@@ -221,18 +233,10 @@ public class HomeActivity extends Activity {
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
     }
 
-    // android:onClick handlers from home.xml
+    // android:onClick handlers from home.xml. Tiles flip at once; the receiver confirms.
 
     public void openCarPlay(View v) {
         start(getPackageManager().getLaunchIntentForPackage(Car.DIPLAY));
-    }
-
-    public void openNetwork(View v) {
-        openCarSettings(CarSettingsActivity.TAB_NETWORK);
-    }
-
-    public void openBluetooth(View v) {
-        openCarSettings(CarSettingsActivity.TAB_BLUETOOTH);
     }
 
     public void openSettings(View v) {
@@ -240,11 +244,27 @@ public class HomeActivity extends Activity {
     }
 
     public void toggleHotspot(View v) {
-        Car.setHotspot(this, !Car.apOn(this));
+        boolean on = !Car.apOn(this);
+        v.setActivated(on);
+        Car.setHotspot(this, on);
     }
 
     public void toggleBluetooth(View v) {
-        Car.setBluetooth(!Car.btOn(this));
+        boolean on = !Car.btOn(this);
+        v.setActivated(on);
+        Car.setBluetooth(on);
+    }
+
+    public void toggleWifi(View v) {
+        boolean on = !Car.wifiOn(this);
+        v.setActivated(on);
+        Car.setWifi(this, on);
+    }
+
+    public void toggleNight(View v) {
+        Car.toggleNight(this);
+        mBrightness.setProgress(Car.brightness(this));
+        updateNight();
     }
 
     public void openMusic(View v) {

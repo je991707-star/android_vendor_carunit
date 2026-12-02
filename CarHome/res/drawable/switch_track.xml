@@ -9,7 +9,7 @@
     <item>
         <shape>
             <corners android:radius="999dp" />
-            <solid android:color="#FF2B3546" />
+            <solid android:color="@color/surface3" />
             <size android:width="72dp" android:height="40dp" />
         </shape>
     </item>

@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.wifi.WifiConfiguration;
@@ -24,7 +25,6 @@ import android.widget.Toast;
  *  platform-signed priv-app, so it calls the hidden tethering / soft AP APIs directly. */
 final class Car {
     static final String DIPLAY = "com.shihab.diplay";
-    static final int COLOR_OFF = 0xFF64748B;
 
     private static final int IMMERSIVE = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -212,6 +212,25 @@ final class Car {
                 Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
         Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS,
                 Math.max(BRIGHTNESS_MIN, Math.min(BRIGHTNESS_MAX, value)));
+    }
+
+    static final int BRIGHTNESS_NIGHT = BRIGHTNESS_MAX * 15 / 100;
+    private static final String PREF_DAY_BRIGHTNESS = "day_brightness";
+
+    static boolean nightOn(Context c) {
+        return brightness(c) <= BRIGHTNESS_NIGHT;
+    }
+
+    /** Night dim on: remember the current level, drop to 15%. Off: restore it (or 55%). */
+    static void toggleNight(Context c) {
+        SharedPreferences prefs = c.getSharedPreferences("car", Context.MODE_PRIVATE);
+        if (nightOn(c)) {
+            int day = prefs.getInt(PREF_DAY_BRIGHTNESS, BRIGHTNESS_MAX * 55 / 100);
+            setBrightness(c, day > BRIGHTNESS_NIGHT ? day : BRIGHTNESS_MAX * 55 / 100);
+        } else {
+            prefs.edit().putInt(PREF_DAY_BRIGHTNESS, brightness(c)).apply();
+            setBrightness(c, BRIGHTNESS_NIGHT);
+        }
     }
 
     static int percent(int value, int max) {

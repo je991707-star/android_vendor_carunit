@@ -10,11 +10,13 @@
     <string name="title_hotspot">Hotspot</string>
     <string name="title_bluetooth">Bluetooth</string>
     <string name="title_music">Music</string>
-    <string name="sub_carplay">Tap to start wireless CarPlay</string>
+    <string name="sub_carplay">Wireless CarPlay ready</string>
     <string name="sub_diplay_missing">DiPlay not installed</string>
     <string name="sub_music">Open music app</string>
-    <string name="sub_hotspot">Wi-Fi hotspot</string>
-    <string name="sub_bluetooth">Phone and audio</string>
+    <string name="open">Open</string>
+    <string name="title_night">Night dim</string>
+    <string name="night_on">Brightness %1$d%%</string>
+    <string name="date_format">EEEE, MMM d</string>
 
     <string name="state_on">On</string>
     <string name="state_off">Off</string>

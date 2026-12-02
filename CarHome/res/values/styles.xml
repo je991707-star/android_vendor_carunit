@@ -2,23 +2,36 @@
 <resources>
     <!-- ===== Home ===== -->
 
-    <style name="Card">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
+    <style name="DockItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">92dp</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:padding">16dp</item>
-        <item name="android:background">@drawable/card</item>
-        <item name="android:foreground">@drawable/ripple_card</item>
+        <item name="android:gravity">center</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
+        <item name="android:background">@drawable/ripple_capsule</item>
+    </style>
+
+    <style name="DockIcon">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:tint">@color/text</item>
+    </style>
+
+    <style name="DockLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/text2</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:maxLines">1</item>
     </style>
 
     <style name="CardTitle">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
@@ -34,80 +47,49 @@
         <item name="android:ellipsize">end</item>
     </style>
 
-    <!-- Rounded colour badge; set backgroundTint (15% fill) and tint (icon). -->
-    <style name="Badge">
-        <item name="android:layout_width">52dp</item>
-        <item name="android:layout_height">52dp</item>
-        <item name="android:padding">13dp</item>
+    <style name="MediaButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:padding">14dp</item>
         <item name="android:scaleType">fitCenter</item>
-        <item name="android:background">@drawable/badge</item>
+        <item name="android:background">@drawable/ripple_circle</item>
+        <item name="android:tint">@color/text</item>
     </style>
 
-    <!-- On/off capsule at the bottom of a card; doubles as the toggle (56dp touch height). -->
-    <style name="StatusPill">
+    <!-- 2×2 control tile; HomeActivity sets activated (white) when the feature is on. -->
+    <style name="Tile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:background">@drawable/tile</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="TileIcon">
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:tint">@color/tile_icon</item>
+    </style>
+
+    <style name="TileTitle">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">56dp</item>
-        <item name="android:background">@drawable/btn_pill</item>
-        <item name="android:gravity">center</item>
-        <item name="android:drawableStart">@drawable/dot</item>
-        <item name="android:drawablePadding">10dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/tile_title</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="DockItem">
+    <style name="TileSub">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">96dp</item>
-        <item name="android:layout_marginTop">4dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:gravity">center</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:background">@drawable/ripple_capsule</item>
-    </style>
-
-    <style name="DockIcon">
-        <item name="android:layout_width">30dp</item>
-        <item name="android:layout_height">30dp</item>
-        <item name="android:tint">@color/text</item>
-    </style>
-
-    <style name="DockLabel">
-        <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="android:textColor">@color/text2</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:maxLines">1</item>
-    </style>
-
-    <style name="MediaButton">
-        <item name="android:layout_width">56dp</item>
-        <item name="android:layout_height">56dp</item>
-        <item name="android:layout_marginStart">14dp</item>
-        <item name="android:padding">15dp</item>
-        <item name="android:scaleType">fitCenter</item>
-        <item name="android:background">@drawable/btn_circle</item>
-        <item name="android:tint">@color/text</item>
-    </style>
-
-    <!-- 2×2 status chip: icon over value; drawableTint is set from the live state. -->
-    <style name="StatusChip">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">68dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:background">@drawable/chip</item>
-        <item name="android:gravity">center</item>
-        <item name="android:drawablePadding">4dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">6dp</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:textColor">@color/tile_sub</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
@@ -122,7 +104,7 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">18dp</item>
         <item name="android:drawablePadding">16dp</item>
-        <item name="android:drawableTint">@color/nav_icon</item>
+        <item name="android:drawableTint">@color/nav_text</item>
         <item name="android:textColor">@color/nav_text</item>
         <item name="android:textSize">18sp</item>
         <item name="android:maxLines">1</item>
@@ -141,7 +123,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">20dp</item>
-        <item name="android:background">@drawable/card_group</item>
+        <item name="android:background">@drawable/card</item>
         <item name="android:orientation">vertical</item>
         <item name="android:padding">12dp</item>
     </style>
@@ -220,6 +202,14 @@
         <item name="android:textColor">@color/text</item>
         <item name="android:textSize">17sp</item>
         <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- White primary capsule with dark label. -->
+    <style name="WhiteButton" parent="PillButton">
+        <item name="android:background">@drawable/btn_white</item>
+        <item name="android:drawableTint">@color/on_active</item>
+        <item name="android:textColor">@color/on_active</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Link to a stock Settings page, full width with a chevron. -->
