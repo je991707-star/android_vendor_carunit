@@ -1,0 +1,237 @@
+From e226075c615cfb8a2e0df5e761fc318fb89d93ab Mon Sep 17 00:00:00 2001
+From: je991707-star <je.991707@gmail.com>
+Date: Wed, 2 Dec 2026 15:12:37 +0800
+Subject: [PATCH 2/2] Settings: car unit grouped preference cards; hide stale
+ pane SwitchBar
+
+config_carunit_grouped_cards (default false) adds CarCardDecoration, which
+draws each run of preferences between category headers as one rounded card
+with dividers, behind any row layout. In the two-pane screen the shared
+SwitchBar is now hidden on navigation, so a page master switch (and its
+listener) no longer lingers on every later page.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I998d8e6cf26e301b4dff66ede434fec74fe755d7
+---
+ res/values/bools.xml                          |   2 +
+ res/values/carunit_colors.xml                 |   6 +
+ res/values/dimens.xml                         |   5 +
+ .../android/settings/SettingsActivity.java    |   5 +-
+ .../settings/SettingsPreferenceFragment.java  |  11 ++
+ .../settings/widget/CarCardDecoration.java    | 117 ++++++++++++++++++
+ 6 files changed, 145 insertions(+), 1 deletion(-)
+ create mode 100644 res/values/carunit_colors.xml
+ create mode 100644 src/com/android/settings/widget/CarCardDecoration.java
+
+diff --git a/res/values/bools.xml b/res/values/bools.xml
+index d9275fe..20b3fca 100644
+--- a/res/values/bools.xml
++++ b/res/values/bools.xml
+@@ -19,6 +19,8 @@
+     <!-- Car unit: top-level Settings as a two-pane screen (categories left, pages right),
+          sub pages kept in the right pane, no suggestion cards. -->
+     <bool name="config_carunit_two_pane">false</bool>
++    <!-- Car unit: preferences between category headers drawn as one rounded card. -->
++    <bool name="config_carunit_grouped_cards">false</bool>
+ 
+     <bool name="has_dock_settings">false</bool>
+     <!-- Whether there is a boot sounds checkbox -->
+diff --git a/res/values/carunit_colors.xml b/res/values/carunit_colors.xml
+new file mode 100644
+index 0000000..8401c9f
+--- /dev/null
++++ b/res/values/carunit_colors.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <!-- Grouped preference cards (config_carunit_grouped_cards) -->
++    <color name="carunit_card_background">#FF1C1C1E</color>
++    <color name="carunit_card_divider">#14FFFFFF</color>
++</resources>
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index 87779fa..81617e9 100755
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -336,4 +336,9 @@
+     <dimen name="carunit_pane_left_width">300dp</dimen>
+     <dimen name="carunit_pane_keyline">72dp</dimen>
+     <dimen name="carunit_pane_up_margin">8dp</dimen>
++    <!-- Grouped preference cards (config_carunit_grouped_cards) -->
++    <dimen name="carunit_card_radius">22dp</dimen>
++    <dimen name="carunit_card_divider_inset">22dp</dimen>
++    <dimen name="carunit_card_divider_height">1dp</dimen>
++    <dimen name="carunit_card_group_gap">16dp</dimen>
+ </resources>
+diff --git a/src/com/android/settings/SettingsActivity.java b/src/com/android/settings/SettingsActivity.java
+index 96e05c2..c003d76 100644
+--- a/src/com/android/settings/SettingsActivity.java
++++ b/src/com/android/settings/SettingsActivity.java
+@@ -213,9 +213,12 @@ public class SettingsActivity extends SettingsDrawerActivity
+         return mPaneTopFragment;
+     }
+ 
+-    /** The panes share one SwitchBar; pages only set its label when they customise it. */
++    /** The panes share one SwitchBar; pages show it and set its label only when they need it. */
+     private void resetPaneSwitchBar() {
+         if (mTwoPane && mSwitchBar != null) {
++            // Hidden until the next page shows it; otherwise e.g. the hotspot switch lingers
++            // on every later page with its listener still attached.
++            mSwitchBar.hide();
+             mSwitchBar.setSwitchBarText(R.string.switch_on_text, R.string.switch_off_text);
+         }
+     }
+diff --git a/src/com/android/settings/SettingsPreferenceFragment.java b/src/com/android/settings/SettingsPreferenceFragment.java
+index f16e177..fac65c7 100644
+--- a/src/com/android/settings/SettingsPreferenceFragment.java
++++ b/src/com/android/settings/SettingsPreferenceFragment.java
+@@ -48,6 +48,7 @@ import com.android.settings.search.actionbar.SearchMenuController;
+ import com.android.settings.support.actionbar.HelpMenuController;
+ import com.android.settings.support.actionbar.HelpResourceProvider;
+ import com.android.settings.Utils;
++import com.android.settings.widget.CarCardDecoration;
+ import com.android.settings.widget.HighlightablePreferenceGroupAdapter;
+ import com.android.settings.widget.LoadingViewController;
+ import com.android.settingslib.CustomDialogPreference;
+@@ -354,6 +355,16 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
+         return mLayoutManager;
+     }
+ 
++    @Override
++    public RecyclerView onCreateRecyclerView(LayoutInflater inflater, ViewGroup parent,
++            Bundle savedInstanceState) {
++        final RecyclerView view = super.onCreateRecyclerView(inflater, parent, savedInstanceState);
++        if (getResources().getBoolean(R.bool.config_carunit_grouped_cards)) {
++            view.addItemDecoration(new CarCardDecoration(getContext()));
++        }
++        return view;
++    }
++
+     @Override
+     protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen preferenceScreen) {
+         final Bundle arguments = getArguments();
+diff --git a/src/com/android/settings/widget/CarCardDecoration.java b/src/com/android/settings/widget/CarCardDecoration.java
+new file mode 100644
+index 0000000..882db6b
+--- /dev/null
++++ b/src/com/android/settings/widget/CarCardDecoration.java
+@@ -0,0 +1,117 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.widget;
++
++import android.content.Context;
++import android.content.res.Resources;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.RectF;
++import android.support.v7.preference.Preference;
++import android.support.v7.preference.PreferenceCategory;
++import android.support.v7.preference.PreferenceGroupAdapter;
++import android.support.v7.widget.RecyclerView;
++import android.text.TextUtils;
++import android.view.View;
++
++import com.android.settings.R;
++import com.android.settingslib.widget.FooterPreference;
++
++/**
++ * Car unit (config_carunit_grouped_cards): draws each run of consecutive preferences between
++ * category headers as one rounded card with thin dividers, OneUI style. Works behind any row
++ * layout, so stock special rows (volume sliders, app entries, storage bars) join the same
++ * cards as plain preferences.
++ */
++public class CarCardDecoration extends RecyclerView.ItemDecoration {
++    private final Paint mCardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final Paint mDividerPaint = new Paint();
++    private final float mRadius;
++    private final int mDividerInset;
++    private final int mDividerHeight;
++    private final int mGroupGap;
++    private final RectF mRect = new RectF();
++
++    public CarCardDecoration(Context context) {
++        final Resources res = context.getResources();
++        mCardPaint.setColor(context.getColor(R.color.carunit_card_background));
++        mDividerPaint.setColor(context.getColor(R.color.carunit_card_divider));
++        mRadius = res.getDimension(R.dimen.carunit_card_radius);
++        mDividerInset = res.getDimensionPixelSize(R.dimen.carunit_card_divider_inset);
++        mDividerHeight = Math.max(1, res.getDimensionPixelSize(R.dimen.carunit_card_divider_height));
++        mGroupGap = res.getDimensionPixelSize(R.dimen.carunit_card_group_gap);
++    }
++
++    /** Category headers and footers sit on the canvas and split the cards. */
++    private static boolean isCard(RecyclerView parent, int position) {
++        if (position < 0 || !(parent.getAdapter() instanceof PreferenceGroupAdapter)) {
++            return false;
++        }
++        final PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) parent.getAdapter();
++        if (position >= adapter.getItemCount()) {
++            return false;
++        }
++        final Preference pref = adapter.getItem(position);
++        return pref != null && !(pref instanceof PreferenceCategory)
++                && !(pref instanceof FooterPreference);
++    }
++
++    @Override
++    public void getItemOffsets(android.graphics.Rect outRect, View view, RecyclerView parent,
++            RecyclerView.State state) {
++        final int position = parent.getChildAdapterPosition(view);
++        if (position <= 0 || !isCard(parent, position) || isCard(parent, position - 1)) {
++            return;
++        }
++        // A titled category header already spaces the groups; a footer or an untitled
++        // category (Wi-Fi: connected network / other networks) would leave cards touching.
++        final Preference prev =
++                ((PreferenceGroupAdapter) parent.getAdapter()).getItem(position - 1);
++        if (!(prev instanceof PreferenceCategory) || TextUtils.isEmpty(prev.getTitle())) {
++            outRect.top = mGroupGap;
++        }
++    }
++
++    @Override
++    public void onDraw(Canvas c, RecyclerView parent, RecyclerView.State state) {
++        final int left = parent.getPaddingLeft();
++        final int right = parent.getWidth() - parent.getPaddingRight();
++        final int count = parent.getChildCount();
++        for (int i = 0; i < count; i++) {
++            final View child = parent.getChildAt(i);
++            final int position = parent.getChildAdapterPosition(child);
++            if (!isCard(parent, position)) {
++                continue;
++            }
++            final boolean first = !isCard(parent, position - 1);
++            final boolean last = !isCard(parent, position + 1);
++            final float top = child.getTop() + child.getTranslationY();
++            final float bottom = child.getBottom() + child.getTranslationY();
++            // Round only the outer corners of the group: extend the rect past the edges that
++            // continue into the neighbouring row and clip it back.
++            c.save();
++            c.clipRect(left, top, right, bottom);
++            mRect.set(left, first ? top : top - mRadius, right, last ? bottom : bottom + mRadius);
++            c.drawRoundRect(mRect, mRadius, mRadius, mCardPaint);
++            c.restore();
++            if (!last) {
++                c.drawRect(left + mDividerInset, bottom - mDividerHeight, right - mDividerInset,
++                        bottom, mDividerPaint);
++            }
++        }
++    }
++}
+-- 
+2.17.1
+

@@ -1,0 +1,72 @@
+From e02f9128f4dfa06cb961248b9d35d811ea2740b5 Mon Sep 17 00:00:00 2001
+From: je991707-star <je.991707@gmail.com>
+Date: Wed, 2 Dec 2026 02:11:09 +0800
+Subject: [PATCH] sprd: quiet per-frame OMX log, skip modem threads on
+ Wi-Fi-only devices
+
+- SprdSimpleOMXComponent: fillThisBuffer logged at info level on every
+  decoded frame; make it verbose.
+- audio_hw: with ro.radio.noril set, skip the vbpipe, VoIP DSP and modem
+  monitor threads that retry missing /dev/vbpipe and modem sockets every
+  second. vbc_ctrl_init() still runs because the voice command thread
+  reads st_vbc_ctrl_thread_para.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I021e02e4a62836a8933ea100f81005d9fb191664
+---
+ audio/sc8830/audio_hw.c                            | 13 ++++++++++++-
+ libstagefrighthw/sc8830/SprdSimpleOMXComponent.cpp |  2 +-
+ 2 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/audio/sc8830/audio_hw.c b/audio/sc8830/audio_hw.c
+index 620be3c..0cf2200 100644
+--- a/audio/sc8830/audio_hw.c
++++ b/audio/sc8830/audio_hw.c
+@@ -6200,12 +6200,22 @@ ret = dump_parse_xml();
+     pthread_mutex_unlock(&adev->lock);
+ 
+     *device = &adev->hw_device.common;
++    adev->cp->voip_res.adev = adev;
++    /*
++     * Wi-Fi-only devices (init sets ro.radio.noril) have no modem: the voice-call
++     * vbpipe, VoIP DSP and modem monitor threads would only retry a missing
++     * /dev/vbpipe and modem socket every second. Playback, capture and Bluetooth
++     * audio do not use them. vbc_ctrl_init() still runs: the voice command thread
++     * (volume / mute AT commands) reads st_vbc_ctrl_thread_para.
++     */
++    if (property_get_bool("ro.radio.noril", false)) {
++        vbc_ctrl_init(adev);
++    } else {
+     /* Create a task to get vbpipe message from cp when voice-call */
+     ret = vbc_ctrl_open(adev);
+     //ret = 0;
+     if (ret < 0)  goto ERROR;
+ 
+-	adev->cp->voip_res.adev = adev;
+ #ifdef VOIP_DSP_PROCESS
+ 	ret = vbc_ctrl_voip_open(&(adev->cp->voip_res));
+ 	//ret = 0;//vbc_ctrl_voip_open(&(adev->cp->voip_res));
+@@ -6216,6 +6226,7 @@ ret = dump_parse_xml();
+ #endif
+ 
+ vb_ctl_modem_monitor_open (adev);
++    }
+ 
+ /*
+ this is used to loopback test.
+diff --git a/libstagefrighthw/sc8830/SprdSimpleOMXComponent.cpp b/libstagefrighthw/sc8830/SprdSimpleOMXComponent.cpp
+index 0388a3f..8d9c291 100644
+--- a/libstagefrighthw/sc8830/SprdSimpleOMXComponent.cpp
++++ b/libstagefrighthw/sc8830/SprdSimpleOMXComponent.cpp
+@@ -445,7 +445,7 @@ void SprdSimpleOMXComponent::onMessageReceived(const sp<AMessage> &msg) {
+                     pBufCtrl->iRefCount--;
+                 }
+                 if(pBufCtrl != NULL)
+-                    ALOGI("fillThisBuffer, buffer: 0x%p, header: 0x%p, iRefCount: %d",buffer, header,pBufCtrl->iRefCount);
++                    ALOGV("fillThisBuffer, buffer: 0x%p, header: 0x%p, iRefCount: %d",buffer, header,pBufCtrl->iRefCount);
+                 port->mQueue.push_back(buffer);
+ 
+                 onQueueFilled(OMX_DirOutput);
+-- 
+2.17.1
+

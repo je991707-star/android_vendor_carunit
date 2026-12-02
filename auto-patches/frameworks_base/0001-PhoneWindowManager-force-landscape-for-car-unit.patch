@@ -1,0 +1,43 @@
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index ef8fb37a..86478178 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -620,6 +620,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     // have the orientation emulated.
+     private boolean mForceDefaultOrientation = false;
+ 
++    // Car unit: the default display stays landscape (or seascape) whatever orientation apps request.
++    private boolean mForceLandscape = false;
++
+     int mUserRotationMode = WindowManagerPolicy.USER_ROTATION_FREE;
+     int mUserRotation = Surface.ROTATION_0;
+     int mUserRotationAngles = -1;
+@@ -2763,6 +2766,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         }
+         mDemoRotationLock = SystemProperties.getBoolean(
+                 "persist.demo.rotationlock", false);
++        mForceLandscape = SystemProperties.getBoolean("ro.carunit.force_landscape", false);
+ 
+         // Only force the default orientation if the screen is xlarge, at least 960dp x 720dp, per
+         // http://developer.android.com/guide/practices/screens_support.html#range
+@@ -8001,6 +8005,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             return Surface.ROTATION_0;
+         }
+ 
++        if (mForceLandscape && defaultDisplay) {
++            // Settings.System.USER_ROTATION picks which landscape side; anything else means landscape.
++            return mUserRotation == mSeascapeRotation ? mSeascapeRotation : mLandscapeRotation;
++        }
++
+         synchronized (mLock) {
+             int sensorRotation = mOrientationListener.getProposedRotation(); // may be -1
+             if (sensorRotation < 0) {
+@@ -8195,7 +8204,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         // demo, hdmi, vr, etc mode
+ 
+         // Determine if the rotation is currently forced
+-        if (mForceDefaultOrientation) {
++        if (mForceDefaultOrientation || mForceLandscape) {
+             return false; // Rotation is forced to default orientation
+ 
+         } else if (mLidState == LID_OPEN && mLidOpenRotation >= 0) {

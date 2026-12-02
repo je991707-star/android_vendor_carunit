@@ -1,0 +1,677 @@
+From f6f0050a79bda4cfbc98bc0bf8736157b9b06173 Mon Sep 17 00:00:00 2001
+From: je991707-star <je.991707@gmail.com>
+Date: Wed, 2 Dec 2026 14:54:22 +0800
+Subject: [PATCH 1/2] Settings: car unit two-pane top level
+ (config_carunit_two_pane)
+
+Behind a new bool (default false): the top-level Settings screen shows the
+category list with a search bar on the left and the selected category on
+the right. Tiles open their fragment in the right pane, SubSettingLauncher
+pushes sub pages onto the right pane back stack, and the pane header shows
+the page title with an up button. The shared SwitchBar label is reset on
+navigation, finish() on a pane root no longer closes the activity, the
+search menu item and suggestion cards are hidden in this mode.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I8f71a30544a79abe895d161a5b395219c20ad311
+---
+ res/drawable/carunit_pane_circle.xml          |  10 ++
+ res/layout/settings_main_two_pane.xml         | 142 +++++++++++++++++
+ res/values-zh-rTW/carunit_strings.xml         |   6 +
+ res/values/bools.xml                          |   4 +
+ res/values/carunit_strings.xml                |   7 +
+ res/values/dimens.xml                         |   6 +
+ .../android/settings/SettingsActivity.java    | 149 +++++++++++++++++-
+ .../settings/SettingsPreferenceFragment.java  |   5 +
+ .../settings/core/SubSettingLauncher.java     |  26 +++
+ .../settings/dashboard/DashboardAdapter.java  |   9 ++
+ .../DashboardFeatureProviderImpl.java         |  12 ++
+ .../settings/dashboard/DashboardSummary.java  |   7 +
+ .../SuggestionFeatureProviderImpl.java        |   5 +-
+ .../actionbar/SearchMenuController.java       |   6 +
+ 14 files changed, 385 insertions(+), 9 deletions(-)
+ create mode 100644 res/drawable/carunit_pane_circle.xml
+ create mode 100644 res/layout/settings_main_two_pane.xml
+ create mode 100644 res/values-zh-rTW/carunit_strings.xml
+ create mode 100644 res/values/carunit_strings.xml
+
+diff --git a/res/drawable/carunit_pane_circle.xml b/res/drawable/carunit_pane_circle.xml
+new file mode 100644
+index 0000000..cd0906c
+--- /dev/null
++++ b/res/drawable/carunit_pane_circle.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Round back button of the two-pane screen. -->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    android:color="?android:attr/colorControlHighlight">
++    <item>
++        <shape android:shape="oval">
++            <solid android:color="?android:attr/colorBackgroundFloating" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/res/layout/settings_main_two_pane.xml b/res/layout/settings_main_two_pane.xml
+new file mode 100644
+index 0000000..c263a62
+--- /dev/null
++++ b/res/layout/settings_main_two_pane.xml
+@@ -0,0 +1,142 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Car unit two-pane top level (config_carunit_two_pane): category rail with search on the
++     left, the open category and its sub pages on the right. Ids search_bar, search_action_bar,
++     main_content and switch_bar are the ones SettingsActivity already wires up. -->
++<LinearLayout
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="?android:attr/colorBackground"
++    android:orientation="horizontal">
++
++    <LinearLayout
++        android:layout_width="@dimen/carunit_pane_left_width"
++        android:layout_height="match_parent"
++        android:orientation="vertical"
++        android:paddingStart="16dp"
++        android:paddingEnd="8dp"
++        android:paddingTop="12dp">
++
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="64dp"
++            android:gravity="center_vertical"
++            android:orientation="horizontal">
++            <ImageButton
++                android:id="@+id/pane_exit"
++                android:layout_width="52dp"
++                android:layout_height="52dp"
++                android:background="@drawable/carunit_pane_circle"
++                android:contentDescription="@string/carunit_two_pane_exit"
++                android:scaleType="center"
++                android:src="@*android:drawable/ic_ab_back_material"
++                android:tint="?android:attr/textColorPrimary" />
++            <TextView
++                android:layout_width="0dp"
++                android:layout_height="wrap_content"
++                android:layout_weight="1"
++                android:layout_marginStart="14dp"
++                android:fontFamily="sans-serif-medium"
++                android:maxLines="1"
++                android:ellipsize="end"
++                android:text="@string/carunit_two_pane_title"
++                android:textColor="?android:attr/textColorPrimary"
++                android:textSize="25sp" />
++        </LinearLayout>
++
++        <android.support.v7.widget.CardView
++            android:id="@+id/search_bar"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="10dp"
++            android:layout_marginBottom="10dp"
++            app:cardBackgroundColor="?android:attr/colorBackgroundFloating"
++            app:cardCornerRadius="24dp"
++            app:cardElevation="0dp">
++            <Toolbar
++                android:id="@+id/search_action_bar"
++                android:layout_width="match_parent"
++                android:layout_height="48dp"
++                android:background="?android:attr/selectableItemBackground"
++                android:contentInsetStartWithNavigation="52dp"
++                android:navigationIcon="@drawable/ic_search_24dp"
++                android:theme="?android:attr/actionBarTheme">
++                <TextView
++                    android:id="@+id/search_action_bar_title"
++                    style="@style/TextAppearance.SearchBar"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:text="@string/search_menu" />
++            </Toolbar>
++        </android.support.v7.widget.CardView>
++
++        <FrameLayout
++            android:id="@+id/dashboard_content"
++            android:layout_width="match_parent"
++            android:layout_height="0dp"
++            android:layout_weight="1" />
++    </LinearLayout>
++
++    <LinearLayout
++        android:layout_width="0dp"
++        android:layout_height="match_parent"
++        android:layout_weight="1"
++        android:orientation="vertical"
++        android:paddingTop="12dp">
++
++        <!-- Title on the content keyline (card edge + card padding); the up button sits left
++             of it and only shows on sub pages. -->
++        <FrameLayout
++            android:layout_width="match_parent"
++            android:layout_height="64dp">
++            <ImageButton
++                android:id="@+id/pane_up"
++                android:layout_width="52dp"
++                android:layout_height="52dp"
++                android:layout_gravity="center_vertical"
++                android:layout_marginStart="@dimen/carunit_pane_up_margin"
++                android:background="@drawable/carunit_pane_circle"
++                android:contentDescription="@string/carunit_two_pane_up"
++                android:scaleType="center"
++                android:src="@*android:drawable/ic_ab_back_material"
++                android:tint="?android:attr/textColorPrimary"
++                android:visibility="gone" />
++            <TextView
++                android:id="@+id/pane_title"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_gravity="center_vertical"
++                android:layout_marginStart="@dimen/carunit_pane_keyline"
++                android:layout_marginEnd="16dp"
++                android:fontFamily="sans-serif-medium"
++                android:maxLines="1"
++                android:ellipsize="end"
++                android:textColor="?android:attr/textColorPrimary"
++                android:textSize="22sp" />
++        </FrameLayout>
++
++        <!-- Floating rounded master switch; collapses to nothing when the page has none. -->
++        <android.support.v7.widget.CardView
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginStart="@dimen/settings_side_margin"
++            android:layout_marginEnd="@dimen/settings_side_margin"
++            android:layout_marginBottom="6dp"
++            app:cardBackgroundColor="@android:color/transparent"
++            app:cardCornerRadius="20dp"
++            app:cardElevation="0dp">
++            <com.android.settings.widget.SwitchBar
++                android:id="@+id/switch_bar"
++                android:layout_width="match_parent"
++                android:layout_height="64dp"
++                android:theme="?attr/switchBarTheme" />
++        </android.support.v7.widget.CardView>
++
++        <FrameLayout
++            android:id="@+id/main_content"
++            android:layout_width="match_parent"
++            android:layout_height="0dp"
++            android:layout_weight="1" />
++    </LinearLayout>
++</LinearLayout>
+diff --git a/res/values-zh-rTW/carunit_strings.xml b/res/values-zh-rTW/carunit_strings.xml
+new file mode 100644
+index 0000000..c25223f
+--- /dev/null
++++ b/res/values-zh-rTW/carunit_strings.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="carunit_two_pane_title">進階設定</string>
++    <string name="carunit_two_pane_exit">返回車機主畫面</string>
++    <string name="carunit_two_pane_up">返回</string>
++</resources>
+diff --git a/res/values/bools.xml b/res/values/bools.xml
+index 29de06b..d9275fe 100644
+--- a/res/values/bools.xml
++++ b/res/values/bools.xml
+@@ -16,6 +16,10 @@
+ 
+ <resources>
+     <!-- Whether or not the dock settings are to be displayed for this device when docked -->
++    <!-- Car unit: top-level Settings as a two-pane screen (categories left, pages right),
++         sub pages kept in the right pane, no suggestion cards. -->
++    <bool name="config_carunit_two_pane">false</bool>
++
+     <bool name="has_dock_settings">false</bool>
+     <!-- Whether there is a boot sounds checkbox -->
+     <bool name="has_boot_sounds">false</bool>
+diff --git a/res/values/carunit_strings.xml b/res/values/carunit_strings.xml
+new file mode 100644
+index 0000000..4a1c503
+--- /dev/null
++++ b/res/values/carunit_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <!-- Two-pane top level (config_carunit_two_pane) -->
++    <string name="carunit_two_pane_title">Advanced settings</string>
++    <string name="carunit_two_pane_exit">Back to car home</string>
++    <string name="carunit_two_pane_up">Back</string>
++</resources>
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index e0b8c48..87779fa 100755
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -330,4 +330,10 @@
+     <dimen name="reset_checkbox_title_text_size">18sp</dimen>
+     <dimen name="reset_checkbox_summary_text_size">14sp</dimen>
+ 
++
++    <!-- Car unit two-pane top level (config_carunit_two_pane). keyline = where the right
++         pane title and the page text start; the up button sits left of it. -->
++    <dimen name="carunit_pane_left_width">300dp</dimen>
++    <dimen name="carunit_pane_keyline">72dp</dimen>
++    <dimen name="carunit_pane_up_margin">8dp</dimen>
+ </resources>
+diff --git a/src/com/android/settings/SettingsActivity.java b/src/com/android/settings/SettingsActivity.java
+index fd72390..96e05c2 100644
+--- a/src/com/android/settings/SettingsActivity.java
++++ b/src/com/android/settings/SettingsActivity.java
+@@ -52,6 +52,7 @@ import android.view.View;
+ import android.view.View.OnClickListener;
+ import android.view.ViewGroup;
+ import android.widget.Button;
++import android.widget.TextView;
+ import android.widget.Toolbar;
+ 
+ import com.android.internal.util.ArrayUtils;
+@@ -63,6 +64,7 @@ import com.android.settings.core.SubSettingLauncher;
+ import com.android.settings.core.gateway.SettingsGateway;
+ import com.android.settings.dashboard.DashboardFeatureProvider;
+ import com.android.settings.dashboard.DashboardSummary;
++import com.android.settings.network.NetworkDashboardFragment;
+ import com.android.settings.overlay.FeatureFactory;
+ import com.android.settings.search.DeviceIndexFeatureProvider;
+ import com.android.settings.wfd.WifiDisplaySettings;
+@@ -86,6 +88,8 @@ public class SettingsActivity extends SettingsDrawerActivity
+ 
+     // Constants for state save/restore
+     private static final String SAVE_KEY_CATEGORIES = ":settings:categories";
++    private static final String SAVE_KEY_PANE_TOP = ":settings:pane_top";
++    private static final String SAVE_KEY_PANE_TITLE = ":settings:pane_title";
+ 
+     /**
+      * When starting this activity, the invoking Intent can contain this extra
+@@ -192,16 +196,110 @@ public class SettingsActivity extends SettingsDrawerActivity
+         return mSwitchBar;
+     }
+ 
++    // Car unit two-pane top level (config_carunit_two_pane): categories on the left,
++    // the selected category and its sub pages stacked on the right.
++    private boolean mTwoPane;
++    private String mPaneTopFragment;
++    private CharSequence mPaneTopTitle;
++    private TextView mPaneTitle;
++    private View mPaneUp;
++
++    public boolean isTwoPane() {
++        return mTwoPane;
++    }
++
++    /** Fragment class of the category shown at the root of the right pane. */
++    public String getPaneTopFragment() {
++        return mPaneTopFragment;
++    }
++
++    /** The panes share one SwitchBar; pages only set its label when they customise it. */
++    private void resetPaneSwitchBar() {
++        if (mTwoPane && mSwitchBar != null) {
++            mSwitchBar.setSwitchBarText(R.string.switch_on_text, R.string.switch_off_text);
++        }
++    }
++
++    @Override
++    public void onBackPressed() {
++        resetPaneSwitchBar();
++        super.onBackPressed();
++    }
++
++    /** Shows a top-level category in the right pane, dropping any sub pages above it. */
++    public void showTopLevelInPane(String fragmentName, CharSequence title, Intent tileIntent) {
++        resetPaneSwitchBar();
++        // Same arguments getIntent() hands a category activity: a Bundle carrying its intent.
++        final Bundle args = new Bundle();
++        args.putParcelable("intent", tileIntent);
++        final FragmentManager fm = getFragmentManager();
++        fm.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
++        mPaneTopFragment = fragmentName;
++        mPaneTopTitle = title;
++        fm.beginTransaction()
++                .replace(R.id.main_content, Fragment.instantiate(this, fragmentName, args))
++                .commitAllowingStateLoss();
++        fm.executePendingTransactions();
++        updatePaneHeader();
++        final Fragment nav = fm.findFragmentById(R.id.dashboard_content);
++        if (nav instanceof DashboardSummary) {
++            ((DashboardSummary) nav).refreshPaneSelection();
++        }
++    }
++
++    /** Pushes a sub page onto the right pane; Back and the pane's up button pop it. */
++    public void showDetailInPane(String fragmentName, Bundle args, CharSequence title) {
++        resetPaneSwitchBar();
++        final FragmentTransaction transaction = getFragmentManager().beginTransaction()
++                .replace(R.id.main_content, Fragment.instantiate(this, fragmentName, args))
++                .addToBackStack(BACK_STACK_PREFS);
++        if (!TextUtils.isEmpty(title)) {
++            transaction.setBreadCrumbTitle(title);
++        }
++        transaction.commitAllowingStateLoss();
++        // No executePendingTransactions(): pages may launch sub pages from their own
++        // lifecycle (StorageSettings.onResume) while a transaction is running. The header
++        // follows in onBackStackChanged().
++    }
++
++    private void updatePaneHeader() {
++        if (!mTwoPane || mPaneTitle == null) {
++            return;
++        }
++        final FragmentManager fm = getFragmentManager();
++        final int count = fm.getBackStackEntryCount();
++        CharSequence title = mPaneTopTitle;
++        if (count > 0) {
++            final FragmentManager.BackStackEntry bse = fm.getBackStackEntryAt(count - 1);
++            title = bse.getBreadCrumbTitleRes() > 0
++                    ? getText(bse.getBreadCrumbTitleRes()) : bse.getBreadCrumbTitle();
++        }
++        if (TextUtils.isEmpty(title)) {
++            // Launchers without a title: fall back to the page's own PreferenceScreen title.
++            final Fragment f = fm.findFragmentById(R.id.main_content);
++            if (f instanceof PreferenceFragment
++                    && ((PreferenceFragment) f).getPreferenceScreen() != null) {
++                title = ((PreferenceFragment) f).getPreferenceScreen().getTitle();
++            }
++        }
++        mPaneTitle.setText(title);
++        mPaneUp.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
++    }
++
+     @Override
+     public boolean onPreferenceStartFragment(PreferenceFragment caller, Preference pref) {
+-        new SubSettingLauncher(this)
++        final SubSettingLauncher launcher = new SubSettingLauncher(this)
+                 .setDestination(pref.getFragment())
+                 .setArguments(pref.getExtras())
+                 .setSourceMetricsCategory(caller instanceof Instrumentable
+                         ? ((Instrumentable) caller).getMetricsCategory()
+-                        : Instrumentable.METRICS_CATEGORY_UNKNOWN)
+-                .setTitle(-1)
+-                .launch();
++                        : Instrumentable.METRICS_CATEGORY_UNKNOWN);
++        if (mTwoPane) {
++            launcher.setTitle(pref.getTitle());
++        } else {
++            launcher.setTitle(-1);
++        }
++        launcher.launch();
+         return true;
+     }
+ 
+@@ -261,6 +359,8 @@ public class SettingsActivity extends SettingsDrawerActivity
+         final String className = cn.getClassName();
+ 
+         mIsShowingDashboard = className.equals(Settings.class.getName());
++        mTwoPane = mIsShowingDashboard
++                && getResources().getBoolean(R.bool.config_carunit_two_pane);
+ 
+         // This is a "Sub Settings" when:
+         // - this is a real SubSettings
+@@ -274,8 +374,18 @@ public class SettingsActivity extends SettingsDrawerActivity
+             setTheme(R.style.Theme_SubSettings);
+         }
+ 
+-        setContentView(mIsShowingDashboard ?
+-                R.layout.settings_main_dashboard : R.layout.settings_main_prefs);
++        setContentView(mTwoPane ? R.layout.settings_main_two_pane
++                : mIsShowingDashboard ? R.layout.settings_main_dashboard
++                : R.layout.settings_main_prefs);
++        if (mTwoPane) {
++            mPaneTitle = findViewById(R.id.pane_title);
++            mPaneUp = findViewById(R.id.pane_up);
++            mPaneUp.setOnClickListener(v -> {
++                resetPaneSwitchBar();
++                getFragmentManager().popBackStack();
++            });
++            findViewById(R.id.pane_exit).setOnClickListener(v -> finish());
++        }
+ 
+         mContent = findViewById(R.id.main_content);
+ 
+@@ -293,6 +403,9 @@ public class SettingsActivity extends SettingsDrawerActivity
+                 mCategories.addAll(categories);
+                 setTitleFromBackStack();
+             }
++            mPaneTopFragment = savedState.getString(SAVE_KEY_PANE_TOP);
++            mPaneTopTitle = savedState.getCharSequence(SAVE_KEY_PANE_TITLE);
++            updatePaneHeader();
+         } else {
+             launchSettingFragment(initialFragmentName, isSubSettings, intent);
+         }
+@@ -398,7 +511,15 @@ public class SettingsActivity extends SettingsDrawerActivity
+             mInitialTitleResId = R.string.dashboard_title;
+ 
+             switchToFragment(DashboardSummary.class.getName(), null /* args */, false, false,
+-                    mInitialTitleResId, mInitialTitle, false);
++                    mInitialTitleResId, mInitialTitle, false,
++                    mTwoPane ? R.id.dashboard_content : R.id.main_content);
++            if (mTwoPane) {
++                // Never open on an empty right pane: start on Network & internet.
++                showTopLevelInPane(NetworkDashboardFragment.class.getName(),
++                        getText(R.string.network_dashboard_title),
++                        new Intent().setClassName(getPackageName(),
++                                Settings.NetworkDashboardActivity.class.getName()));
++            }
+         }
+     }
+ 
+@@ -437,6 +558,7 @@ public class SettingsActivity extends SettingsDrawerActivity
+     @Override
+     public void onBackStackChanged() {
+         setTitleFromBackStack();
++        updatePaneHeader();
+     }
+ 
+     private void setTitleFromBackStack() {
+@@ -482,6 +604,10 @@ public class SettingsActivity extends SettingsDrawerActivity
+         if (mCategories.size() > 0) {
+             outState.putParcelableArrayList(SAVE_KEY_CATEGORIES, mCategories);
+         }
++        if (mTwoPane) {
++            outState.putString(SAVE_KEY_PANE_TOP, mPaneTopFragment);
++            outState.putCharSequence(SAVE_KEY_PANE_TITLE, mPaneTopTitle);
++        }
+     }
+ 
+     @Override
+@@ -586,6 +712,13 @@ public class SettingsActivity extends SettingsDrawerActivity
+      */
+     private Fragment switchToFragment(String fragmentName, Bundle args, boolean validate,
+             boolean addToBackStack, int titleResId, CharSequence title, boolean withTransition) {
++        return switchToFragment(fragmentName, args, validate, addToBackStack, titleResId, title,
++                withTransition, R.id.main_content);
++    }
++
++    private Fragment switchToFragment(String fragmentName, Bundle args, boolean validate,
++            boolean addToBackStack, int titleResId, CharSequence title, boolean withTransition,
++            int containerId) {
+         Log.d(LOG_TAG, "Switching to fragment " + fragmentName);
+         if (validate && !isValidFragment(fragmentName)) {
+             throw new IllegalArgumentException("Invalid fragment for this activity: "
+@@ -593,7 +726,7 @@ public class SettingsActivity extends SettingsDrawerActivity
+         }
+         Fragment f = Fragment.instantiate(this, fragmentName, args);
+         FragmentTransaction transaction = getFragmentManager().beginTransaction();
+-        transaction.replace(R.id.main_content, f);
++        transaction.replace(containerId, f);
+         if (withTransition) {
+             TransitionManager.beginDelayedTransition(mContent);
+         }
+diff --git a/src/com/android/settings/SettingsPreferenceFragment.java b/src/com/android/settings/SettingsPreferenceFragment.java
+index beb7643..f16e177 100644
+--- a/src/com/android/settings/SettingsPreferenceFragment.java
++++ b/src/com/android/settings/SettingsPreferenceFragment.java
+@@ -676,6 +676,11 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
+         if (activity == null) return;
+         if (getFragmentManager().getBackStackEntryCount() > 0) {
+             getFragmentManager().popBackStack();
++        } else if (activity instanceof SettingsActivity
++                && ((SettingsActivity) activity).isTwoPane()) {
++            // Two-pane root page (e.g. StorageSettings redirecting to its only volume): keep
++            // the screen; closing it would drop the whole two-pane Settings.
++            return;
+         } else {
+             activity.finish();
+         }
+diff --git a/src/com/android/settings/core/SubSettingLauncher.java b/src/com/android/settings/core/SubSettingLauncher.java
+index 91bd452..b41db88 100644
+--- a/src/com/android/settings/core/SubSettingLauncher.java
++++ b/src/com/android/settings/core/SubSettingLauncher.java
+@@ -107,6 +107,13 @@ public class SubSettingLauncher {
+         boolean launchAsUser = mLaunchRequest.userHandle != null
+                 && mLaunchRequest.userHandle.getIdentifier() != UserHandle.myUserId();
+         boolean launchForResult = mLaunchRequest.mResultListener != null;
++        if (!launchAsUser && !launchForResult && mContext instanceof SettingsActivity
++                && ((SettingsActivity) mContext).isTwoPane()) {
++            // Car unit two-pane: keep sub pages in the right pane instead of a new activity.
++            ((SettingsActivity) mContext).showDetailInPane(mLaunchRequest.destinationName,
++                    mLaunchRequest.arguments, resolveTitle());
++            return;
++        }
+         if (launchAsUser && launchForResult) {
+             launchForResultAsUser(intent, mLaunchRequest.userHandle, mLaunchRequest.mResultListener,
+                     mLaunchRequest.mRequestCode);
+@@ -119,6 +126,25 @@ public class SubSettingLauncher {
+         }
+     }
+ 
++    private CharSequence resolveTitle() {
++        if (mLaunchRequest.title != null) {
++            return mLaunchRequest.title;
++        }
++        if (mLaunchRequest.titleResId <= 0) {
++            return null;
++        }
++        final String pkg = mLaunchRequest.titleResPackageName;
++        if (pkg == null || pkg.equals(mContext.getPackageName())) {
++            return mContext.getText(mLaunchRequest.titleResId);
++        }
++        try {
++            return mContext.getPackageManager().getResourcesForApplication(pkg)
++                    .getText(mLaunchRequest.titleResId);
++        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
++            return null;
++        }
++    }
++
+     public Intent toIntent() {
+         final Intent intent = new Intent(Intent.ACTION_MAIN);
+         intent.setClass(mContext, SubSettings.class);
+diff --git a/src/com/android/settings/dashboard/DashboardAdapter.java b/src/com/android/settings/dashboard/DashboardAdapter.java
+index 52ca127..429fbbd 100644
+--- a/src/com/android/settings/dashboard/DashboardAdapter.java
++++ b/src/com/android/settings/dashboard/DashboardAdapter.java
+@@ -36,6 +36,7 @@ import android.widget.TextView;
+ 
+ import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
+ import com.android.settings.R;
++import com.android.settings.SettingsActivity;
+ import com.android.settings.R.id;
+ import com.android.settings.dashboard.DashboardData.ConditionHeaderData;
+ import com.android.settings.dashboard.conditional.Condition;
+@@ -342,6 +343,14 @@ public class DashboardAdapter extends RecyclerView.Adapter<DashboardAdapter.Dash
+         } else {
+             holder.summary.setVisibility(View.GONE);
+         }
++        if (mContext instanceof SettingsActivity && ((SettingsActivity) mContext).isTwoPane()) {
++            // Two-pane category rail: title only, the open category drawn as activated.
++            holder.summary.setVisibility(View.GONE);
++            final String fragment = tile.metaData != null
++                    ? tile.metaData.getString(SettingsActivity.META_DATA_KEY_FRAGMENT_CLASS) : null;
++            holder.itemView.setActivated(fragment != null && fragment.equals(
++                    ((SettingsActivity) mContext).getPaneTopFragment()));
++        }
+     }
+ 
+     @Override
+diff --git a/src/com/android/settings/dashboard/DashboardFeatureProviderImpl.java b/src/com/android/settings/dashboard/DashboardFeatureProviderImpl.java
+index 6ea7fd7..e4a673f 100644
+--- a/src/com/android/settings/dashboard/DashboardFeatureProviderImpl.java
++++ b/src/com/android/settings/dashboard/DashboardFeatureProviderImpl.java
+@@ -209,6 +209,18 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
+         if (tile.intent == null) {
+             return;
+         }
++        if (activity instanceof SettingsActivity && ((SettingsActivity) activity).isTwoPane()
++                && tile.metaData != null && tile.intent.getComponent() != null
++                && activity.getPackageName().equals(tile.intent.getComponent().getPackageName())) {
++            // Car unit two-pane: open our own categories in the right pane; anything without a
++            // fragment class (or from another app) still starts its activity below.
++            final String fragment =
++                    tile.metaData.getString(SettingsActivity.META_DATA_KEY_FRAGMENT_CLASS);
++            if (!TextUtils.isEmpty(fragment)) {
++                ((SettingsActivity) activity).showTopLevelInPane(fragment, tile.title, tile.intent);
++                return;
++            }
++        }
+         final Intent intent = new Intent(tile.intent)
+                 .putExtra(VisibilityLoggerMixin.EXTRA_SOURCE_METRICS_CATEGORY,
+                         MetricsEvent.DASHBOARD_SUMMARY)
+diff --git a/src/com/android/settings/dashboard/DashboardSummary.java b/src/com/android/settings/dashboard/DashboardSummary.java
+index 20033b6..55ff5ce 100644
+--- a/src/com/android/settings/dashboard/DashboardSummary.java
++++ b/src/com/android/settings/dashboard/DashboardSummary.java
+@@ -65,6 +65,13 @@ public class DashboardSummary extends InstrumentedFragment
+ 
+     private FocusRecyclerView mDashboard;
+     private DashboardAdapter mAdapter;
++
++    /** Re-binds the tiles so the two-pane rail highlights the newly opened category. */
++    public void refreshPaneSelection() {
++        if (mAdapter != null) {
++            mAdapter.notifyDataSetChanged();
++        }
++    }
+     private SummaryLoader mSummaryLoader;
+     private ConditionManager mConditionManager;
+     private LinearLayoutManager mLayoutManager;
+diff --git a/src/com/android/settings/dashboard/suggestions/SuggestionFeatureProviderImpl.java b/src/com/android/settings/dashboard/suggestions/SuggestionFeatureProviderImpl.java
+index 257e8c3..4c92f5e 100644
+--- a/src/com/android/settings/dashboard/suggestions/SuggestionFeatureProviderImpl.java
++++ b/src/com/android/settings/dashboard/suggestions/SuggestionFeatureProviderImpl.java
+@@ -27,6 +27,7 @@ import android.util.Pair;
+ 
+ import com.android.internal.logging.nano.MetricsProto;
+ import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
++import com.android.settings.R;
+ import com.android.settings.Settings.NightDisplaySuggestionActivity;
+ import com.android.settings.display.NightDisplayPreferenceController;
+ import com.android.settings.fingerprint.FingerprintEnrollSuggestionActivity;
+@@ -57,7 +58,9 @@ public class SuggestionFeatureProviderImpl implements SuggestionFeatureProvider
+     public boolean isSuggestionEnabled(Context context) {
+         final ActivityManager am =
+                 (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+-        return !am.isLowRamDevice();
++        // Car unit: suggestion cards (screen lock, Night Light, ...) are not wanted.
++        return !am.isLowRamDevice()
++                && !context.getResources().getBoolean(R.bool.config_carunit_two_pane);
+     }
+ 
+     @Override
+diff --git a/src/com/android/settings/search/actionbar/SearchMenuController.java b/src/com/android/settings/search/actionbar/SearchMenuController.java
+index 131f788..2e66911 100644
+--- a/src/com/android/settings/search/actionbar/SearchMenuController.java
++++ b/src/com/android/settings/search/actionbar/SearchMenuController.java
+@@ -25,6 +25,7 @@ import android.view.MenuInflater;
+ import android.view.MenuItem;
+ 
+ import com.android.settings.R;
++import com.android.settings.SettingsActivity;
+ import com.android.settings.Utils;
+ import com.android.settings.overlay.FeatureFactory;
+ import com.android.settings.search.SearchFeatureProvider;
+@@ -59,6 +60,11 @@ public class SearchMenuController implements LifecycleObserver, OnCreateOptionsM
+         if (menu == null) {
+             return;
+         }
++        if (mHost.getActivity() instanceof SettingsActivity
++                && ((SettingsActivity) mHost.getActivity()).isTwoPane()) {
++            // The two-pane rail already has a search bar, which is also the action bar.
++            return;
++        }
+         final Bundle arguments = mHost.getArguments();
+         if (arguments != null && !arguments.getBoolean(NEED_SEARCH_ICON_IN_ACTION_BAR, true)) {
+             return;
+-- 
+2.17.1
+

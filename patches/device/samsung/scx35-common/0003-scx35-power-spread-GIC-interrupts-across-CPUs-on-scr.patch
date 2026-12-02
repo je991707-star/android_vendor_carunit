@@ -1,0 +1,172 @@
+From ed014c8f080652e9b5d30f217292c36337400446 Mon Sep 17 00:00:00 2001
+From: je991707-star <je.991707@gmail.com>
+Date: Wed, 2 Dec 2026 02:11:09 +0800
+Subject: [PATCH 3/3] scx35: power: spread GIC interrupts across CPUs on
+ screen-on in car-unit mode
+
+Match DISPC, mmc2, gpio, mali, VSP and mmc0 by /proc/interrupts name and
+write their smp_affinity once all CPUs are online; suspend moves every IRQ
+back to CPU0, so this runs on each screen-on. sepolicy: label /proc/irq
+(proc_irq_affinity) and the wlan0 net sysfs dir (sysfs_net) for the HAL
+and init.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: Iaa2f2157122bbea28781291d4a334c55f0d890a8
+---
+ power/power_scx35.c           | 73 +++++++++++++++++++++++++++++++++++
+ sepolicy/file.te              |  1 +
+ sepolicy/genfs_contexts       |  2 +
+ sepolicy/hal_power_default.te |  4 ++
+ sepolicy/init.te              |  3 ++
+ 5 files changed, 83 insertions(+)
+
+diff --git a/power/power_scx35.c b/power/power_scx35.c
+index dd7b862..692397c 100644
+--- a/power/power_scx35.c
++++ b/power/power_scx35.c
+@@ -22,6 +22,7 @@
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <stdbool.h>
++#include <stdio.h>
+ #include <string.h>
+ #include <unistd.h>
+ 
+@@ -55,6 +56,9 @@
+ #define SCALING_MIN_FREQ_PATH   CPU_SYSFS_PATH "/cpu0/cpufreq/scaling_min_freq"
+ #define CPU_NUM_MIN_LIMIT_PATH  CPU_SYSFS_PATH "/cpuhotplug/cpu_num_min_limit"
+ #define GPU_MIN_LIMIT_PATH      "/sys/power/gpufreq_min_limit"
++#define CPU_ONLINE_PATH         CPU_SYSFS_PATH "/online"
++#define CPU_POSSIBLE_PATH       CPU_SYSFS_PATH "/possible"
++#define INTERRUPTS_PATH         "/proc/interrupts"
+ 
+ #define INTERACTIVE_TARGET_LOADS_PATH \
+         CPU_SYSFS_PATH "/cpufreq/interactive/target_loads"
+@@ -311,6 +315,73 @@ static void find_input_nodes(void) {
+ 	}
+ }
+ 
++/*
++ * Car-unit IRQ placement, matched by /proc/interrupts name (GIC lines only;
++ * chained GPIO interrupts follow their parent "gpio"). Everything lands on CPU0
++ * by default and suspend moves IRQs back there, so this runs on every screen-on.
++ * init.carunit.rc hands these smp_affinity nodes to the system user.
++ */
++static const struct {
++	const char *name;
++	const char *mask;
++} irq_affinity[] = {
++	{ "DISPC",       "1" },	/* display vsync */
++	{ "mmc2",        "2" },	/* BCM43430 SDIO */
++	{ "gpio",        "2" },	/* Wi-Fi OOB and touch */
++	{ "mali_gp_mmu", "4" },	/* Mali-400 (shared line) */
++	{ "VSP",         "8" },	/* H.264 decoder */
++	{ "mmc0",        "8" },	/* eMMC */
++};
++
++static void wait_cpus_online(void)
++{
++	char possible[16], online[16];
++	int i;
++
++	if (sysfs_read(CPU_POSSIBLE_PATH, possible, sizeof(possible)) != 0)
++		return;
++	/* Affinity masks naming offline CPUs fall back to the default (all CPU0). */
++	for (i = 0; i < 50; i++) {
++		if (sysfs_read(CPU_ONLINE_PATH, online, sizeof(online)) == 0 &&
++		    strcmp(online, possible) == 0)
++			return;
++		usleep(20000);
++	}
++	ALOGW("%s: CPUs still offline (online %s)", __func__, online);
++}
++
++static void set_irq_affinity(void)
++{
++	char line[256], path[64];
++	FILE *f;
++	unsigned int irq;
++	size_t i, len;
++	char *name;
++
++	wait_cpus_online();
++
++	f = fopen(INTERRUPTS_PATH, "re");
++	if (f == NULL) {
++		ALOGE("Error opening %s: %s", INTERRUPTS_PATH, strerror(errno));
++		return;
++	}
++	while (fgets(line, sizeof(line), f) != NULL) {
++		if (sscanf(line, " %u:", &irq) != 1 || (name = strstr(line, " GIC ")) == NULL)
++			continue;
++		name += strlen(" GIC ");
++		name += strspn(name, " ");
++		len = strcspn(name, ", \n");
++		for (i = 0; i < sizeof(irq_affinity) / sizeof(irq_affinity[0]); i++) {
++			if (strlen(irq_affinity[i].name) == len &&
++			    strncmp(name, irq_affinity[i].name, len) == 0) {
++				snprintf(path, sizeof(path), "/proc/irq/%u/smp_affinity", irq);
++				sysfs_write(path, (char *)irq_affinity[i].mask);
++			}
++		}
++	}
++	fclose(f);
++}
++
+ static void set_interactive_floors(bool on)
+ {
+ 	char freq[PARAM_MAXLEN];
+@@ -331,6 +402,8 @@ static void set_interactive_floors(bool on)
+ 			sysfs_write(SCALING_MIN_FREQ_PATH, freq);
+ 		sysfs_write(CPU_NUM_MIN_LIMIT_PATH, on ? "4" : "1");
+ 		sysfs_write(GPU_MIN_LIMIT_PATH, on ? "512000" : "-1");
++		if (on)
++			set_irq_affinity();
+ 		return;
+ 	}
+ 
+diff --git a/sepolicy/file.te b/sepolicy/file.te
+index 7620f42..fdbe71b 100644
+--- a/sepolicy/file.te
++++ b/sepolicy/file.te
+@@ -16,3 +16,4 @@ type sysfs_nav_keys, fs_type, sysfs_type;
+ type proc_swappiness, fs_type, proc_type;
+ type sysfs_ksm, fs_type, sysfs_type;
+ type sysfs_emmc_scheduler, fs_type, sysfs_type;
++type proc_irq_affinity, fs_type, proc_type;
+diff --git a/sepolicy/genfs_contexts b/sepolicy/genfs_contexts
+index c4e61fc..202fbd4 100644
+--- a/sepolicy/genfs_contexts
++++ b/sepolicy/genfs_contexts
+@@ -8,3 +8,5 @@ genfscon sysfs /module/dhd/parameters/firmware_path u:object_r:sysfs_wlan_fwpath
+ genfscon proc /sys/vm/swappiness u:object_r:proc_swappiness:s0
+ genfscon sysfs /kernel/mm/ksm u:object_r:sysfs_ksm:s0
+ genfscon sysfs /devices/sprd-sdhci.3/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler u:object_r:sysfs_emmc_scheduler:s0
++genfscon proc /irq u:object_r:proc_irq_affinity:s0
++genfscon sysfs /devices/sprd-sdhci.1/mmc_host/mmc2/mmc2:0001/mmc2:0001:2/net u:object_r:sysfs_net:s0
+diff --git a/sepolicy/hal_power_default.te b/sepolicy/hal_power_default.te
+index 00be68a..4746a2e 100644
+--- a/sepolicy/hal_power_default.te
++++ b/sepolicy/hal_power_default.te
+@@ -1,3 +1,7 @@
+ allow hal_power_default sysfs_sprd_cpuhotplug:file rw_file_perms;
+ allow hal_power_default sysfs_devices_system_cpu:file write;
+ allow hal_power_default sysfs_sprd_gpufreq:file rw_file_perms;
++# Car-unit mode spreads GIC interrupts across CPUs on screen-on (names from /proc/interrupts).
++allow hal_power_default proc_interrupts:file r_file_perms;
++allow hal_power_default proc_irq_affinity:dir search;
++allow hal_power_default proc_irq_affinity:file rw_file_perms;
+diff --git a/sepolicy/init.te b/sepolicy/init.te
+index 12789e3..f5a6737 100644
+--- a/sepolicy/init.te
++++ b/sepolicy/init.te
+@@ -1,3 +1,6 @@
+ allow init sysfs_wlan_fwpath:file w_file_perms;
+ # swap.rc and the car-unit init script tune swappiness, turn KSM off and set the eMMC scheduler.
+ allow init { proc_swappiness sysfs_ksm sysfs_emmc_scheduler }:file w_file_perms;
++# Car unit: hand smp_affinity nodes to the power HAL and set wlan0 RPS.
++allow init proc_irq_affinity:file { open read setattr };
++allow init sysfs_net:file w_file_perms;
+-- 
+2.17.1
+

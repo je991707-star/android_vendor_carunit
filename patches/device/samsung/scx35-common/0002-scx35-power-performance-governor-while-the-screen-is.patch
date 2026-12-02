@@ -1,0 +1,145 @@
+From ecbd7810070e67b1cfeaf0aa54ce3f9ad60ca8aa Mon Sep 17 00:00:00 2001
+From: je991707-star <je.991707@gmail.com>
+Date: Wed, 2 Dec 2026 01:38:01 +0800
+Subject: [PATCH 2/3] scx35: power: performance governor while the screen is on
+ in car-unit mode
+
+- ro.vendor.power.carunit switches scaling_governor to performance on
+  screen-on and back to interactive on screen-off.
+- Skip boostpulse, io_is_busy and power profiles in that mode: the
+  interactive nodes are gone (and root-owned when recreated) and the
+  BALANCED profile read hispeed_freq, capping the max clock.
+- sepolicy: label swappiness, ksm/run and the eMMC scheduler so init can
+  write them.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I4f72f176118a083773adb3f3c6467ba6b69d000b
+---
+ power/power_scx35.c     | 32 +++++++++++++++++++++++++-------
+ sepolicy/file.te        |  3 +++
+ sepolicy/genfs_contexts |  3 +++
+ sepolicy/init.te        |  2 ++
+ 4 files changed, 33 insertions(+), 7 deletions(-)
+
+diff --git a/power/power_scx35.c b/power/power_scx35.c
+index f1cf4cc..dd7b862 100644
+--- a/power/power_scx35.c
++++ b/power/power_scx35.c
+@@ -78,6 +78,9 @@ struct touch_path {
+ static char CPU_INTERACTIVE_PATH[80];
+ static struct touch_path touch;
+ 
++/* ro.vendor.power.carunit: performance governor while the screen is on. */
++static bool carunit;
++
+ enum power_profile_e {
+ 	PROFILE_POWER_SAVE = 0,
+ 	PROFILE_BALANCED,
+@@ -232,7 +235,11 @@ static void set_power_profile(enum power_profile_e profile)
+ 	char cpu_min_freq[10];
+ 	char cpu_max_freq[10];
+ 
+-	if (current_power_profile == profile) {
++	/*
++	 * Car-unit mode pins max frequency; BALANCED would also read hispeed_freq,
++	 * which does not exist under the performance governor.
++	 */
++	if (carunit || current_power_profile == profile) {
+ 		return;
+ 	}
+ 
+@@ -312,7 +319,13 @@ static void set_interactive_floors(bool on)
+ 	 * Car-unit builds pin all cores and the CPU/GPU floors to max while the
+ 	 * screen is on: CarPlay stalls whenever either clock has to ramp up.
+ 	 */
+-	if (property_get_bool("ro.vendor.power.carunit", false)) {
++	if (carunit) {
++		/*
++		 * performance removes cpufreq/interactive while active, so boostpulse
++		 * and io_is_busy are never touched in this mode (see power_hint and
++		 * power_set_interactive); the governor keeps its tunables across the switch.
++		 */
++		sysfs_write(SCALING_GOVERNOR_PATH, on ? "performance" : "interactive");
+ 		if (sysfs_read(on ? CPU_MAX_FREQ_PATH : CPU_MIN_FREQ_PATH,
+ 					   freq, sizeof(freq)) == 0)
+ 			sysfs_write(SCALING_MIN_FREQ_PATH, freq);
+@@ -334,20 +347,22 @@ static void set_interactive_floors(bool on)
+  * the Power HAL instance loaded by PowerManagerService.
+  */
+ void power_init() {
++	carunit = property_get_bool("ro.vendor.power.carunit", false);
+ 	get_cpu_interactive_paths();
+ 	find_input_nodes();
+ 
+-	/* Start foreground operation with responsive CPU and GPU floors. */
+-	set_interactive_floors(true);
+-
+ 	/*
+ 	 * SC8830 UI workloads are short and bursty. The stock interactive
+ 	 * governor waits too long before raising CPU frequency, which causes
+ 	 * visible stutter in SystemUI and Launcher animations.
++	 * Written before the floors: car-unit mode leaves interactive right after.
+ 	 */
+ 	sysfs_write(INTERACTIVE_TARGET_LOADS_PATH, "80");
+ 	sysfs_write(INTERACTIVE_GO_HISPEED_LOAD_PATH, "85");
+ 	sysfs_write(INTERACTIVE_MIN_SAMPLE_TIME_PATH, "40000");
++
++	/* Start foreground operation with responsive CPU and GPU floors. */
++	set_interactive_floors(true);
+ }
+ 
+ /*
+@@ -440,7 +455,9 @@ void power_set_interactive(int on) {
+ 	}
+ 
+ out:
+-	cpu_interactive_write(IO_IS_BUSY_PATH, on ? "1" : "0");
++	/* Recreated interactive nodes are root-owned, so car-unit mode leaves them alone. */
++	if (!carunit)
++		cpu_interactive_write(IO_IS_BUSY_PATH, on ? "1" : "0");
+ 	ALOGV("power_set_interactive: %d done\n", on);
+ }
+ 
+@@ -484,7 +501,8 @@ void power_hint(power_hint_t hint, void *data)
+ {
+ 	switch ((uint32_t)hint) {
+ 		case POWER_HINT_INTERACTION: {
+-			if (current_power_profile == PROFILE_POWER_SAVE) {
++			/* Car-unit mode already runs at max frequency; boostpulse does not exist. */
++			if (carunit || current_power_profile == PROFILE_POWER_SAVE) {
+ 				return;
+ 			}
+ 			char boostpulse_path[PATH_MAX];
+diff --git a/sepolicy/file.te b/sepolicy/file.te
+index 10ddab7..7620f42 100644
+--- a/sepolicy/file.te
++++ b/sepolicy/file.te
+@@ -13,3 +13,6 @@ type wpa, domain;
+ type wpa_exec, exec_type, file_type;
+ type sysfs_sprd_gpufreq, fs_type, sysfs_type;
+ type sysfs_nav_keys, fs_type, sysfs_type;
++type proc_swappiness, fs_type, proc_type;
++type sysfs_ksm, fs_type, sysfs_type;
++type sysfs_emmc_scheduler, fs_type, sysfs_type;
+diff --git a/sepolicy/genfs_contexts b/sepolicy/genfs_contexts
+index f00ef26..c4e61fc 100644
+--- a/sepolicy/genfs_contexts
++++ b/sepolicy/genfs_contexts
+@@ -5,3 +5,6 @@ genfscon sysfs /devices/system/cpu/cpuhotplug/cpu_num_min_limit u:object_r:sysfs
+ genfscon sysfs /power/gpufreq_min_limit u:object_r:sysfs_sprd_gpufreq:s0
+ genfscon sysfs /class/input/nav_keys_disabled u:object_r:sysfs_nav_keys:s0
+ genfscon sysfs /module/dhd/parameters/firmware_path u:object_r:sysfs_wlan_fwpath:s0
++genfscon proc /sys/vm/swappiness u:object_r:proc_swappiness:s0
++genfscon sysfs /kernel/mm/ksm u:object_r:sysfs_ksm:s0
++genfscon sysfs /devices/sprd-sdhci.3/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler u:object_r:sysfs_emmc_scheduler:s0
+diff --git a/sepolicy/init.te b/sepolicy/init.te
+index b2e6554..12789e3 100644
+--- a/sepolicy/init.te
++++ b/sepolicy/init.te
+@@ -1 +1,3 @@
+ allow init sysfs_wlan_fwpath:file w_file_perms;
++# swap.rc and the car-unit init script tune swappiness, turn KSM off and set the eMMC scheduler.
++allow init { proc_swappiness sysfs_ksm sysfs_emmc_scheduler }:file w_file_perms;
+-- 
+2.17.1
+
